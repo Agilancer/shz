@@ -57,7 +57,7 @@ export const TOWERS = {
   roost: { cls: 'sniper', n: 'Raven Roost', cost: 120, ai: 'roost', dmg: 13, rate: 1.5, range: 170, coin: 0.2, sfx: 'caw', d: 'Ravens that peck out eyes and steal coins from the living dead.' },
   sat: { cls: 'sniper', n: 'Execution Satellite', cost: 280, ai: 'sat', dmg: 90, rate: 0.5, range: 2000, exec: 0.12, el: 'void', sfx: 'sat', d: 'Finishes off anything nearly dead, anywhere on the map.' },
 };
-export const TOWER_IDS = Object.keys(TOWERS), TMAX = 12;
+export const TOWER_IDS = Object.keys(TOWERS), TMAX = 60;
 // Bricks: what a block card can be made of. lv comes from brick upgrade cards.
 export const BRICKS = {
   brick: { n: 'Brick', d: 'Honest work.' },
