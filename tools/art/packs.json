@@ -1,0 +1,14 @@
+{
+  "dead": ["foes_dead.mjs"],
+  "velscour": ["foes_velscour.mjs"],
+  "bosses": ["bosses.mjs"],
+  "heroes": ["heroes.mjs"],
+  "guns": ["guns.mjs"],
+  "pets": ["pets.mjs"],
+  "towers": ["towers.mjs"],
+  "blocks": ["blocks.mjs"],
+  "fx": ["fx.mjs"],
+  "world": ["world.mjs"],
+  "town": ["town.mjs"],
+  "cards": ["cards.mjs"]
+}
