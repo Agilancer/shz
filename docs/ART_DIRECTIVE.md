@@ -32,4 +32,4 @@ Rules: the anchor (`ox`, `oy`) is the point on the ground under the thing. Model
 **cards** card faces, packs, icons, panels, the logo.
 
 ## The two critics
-Two reviewers, each with thirty years in 2D games and pixel art, look only at rendered pictures and real play: one for drawing, one for motion and play. Verdict: APPROVE or REVISE with a ranked list of must-fix items. Up to five rounds. The log is `CRITICS.md`.
+Two reviewers, each with thirty years in 2D games and pixel art, look only at rendered pictures and real play: one for drawing, one for motion and play. Verdict: APPROVE or REVISE with a ranked list of must-fix items. At most three rounds with each critic, then we move on; what is still open is written down. The log is `CRITICS.md`.
