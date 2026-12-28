@@ -76,8 +76,15 @@ export class Pilot {
   stat(w, t) { if (t.dirty || !t.S) tune(w, t); return { range: t.range ?? t.S?.range ?? TOWERS[t.k].range, dmg: t.dmg ?? 0, rate: t.rate ?? 0 }; }
   // ---- their corner of the screen. R: { x, y, w, h } of this person's share; fx, fy: which side it leans on ----
   /** Open a page (a Book, a Shop) in this person's part of the screen. */
-  /** The first piece somebody ever lays starts on the dotted line, seven steps from the stockpile, not somewhere beside it. */
-  onWay(w) { const near = w.map.spawns.map((s) => w.grid.path(w.grid.i(s.x, s.y))).filter((q) => q.length > 9).map((q) => q[q.length - 8]).map((q) => [q % w.grid.w, (q / w.grid.w) | 0]).sort((a, b) => Math.hypot(a[0] - this.cx, a[1] - this.cy) - Math.hypot(b[0] - this.cx, b[1] - this.cy))[0]; if (near) [this.cx, this.cy] = near; }
+  /** The first piece somebody ever lays starts on a dotted line that is drawn (the gates of the coming wave), about seven steps from the stockpile and where it fits. */
+  onWay(w) {
+    const G = w.grid, card = this.p(w).deck?.hand[0], plan = w.phase === 'build' ? w.next : w.plan, from = [this.cx, this.cy]; let best = null, bd = 1e9; if (!card) return;
+    for (const n of plan?.spawns || []) {
+      const s = w.map.spawns[n], way = G.path(G.i(s.x, s.y)), L = way.length - 8, order = way.map((q, i) => [q, i > L ? (i - L) * 4 : L - i]).sort((a, b) => a[1] - b[1]).slice(0, 24); // rather a little further out than right at the stockpile
+      for (const [q] of order) { this.cx = q % G.w; this.cy = (q / G.w) | 0; if (!w.test(card.s, this.rot, ...this.at0(card)).ok) continue; const d = Math.hypot(this.cx - from[0], this.cy - from[1]); if (d < bd) { bd = d; best = [this.cx, this.cy]; } break; }
+    }
+    [this.cx, this.cy] = best || from;
+  }
   open(page, tab) { this.page = page || (this.book ??= new Book(this)); if (!page && tab) this.book.tab = tab; this.page.shut = false; this.mode = 'bag'; this.im.focus = null; this.im.want = tab === 'supplies' ? 'u.repair' : null; }   // a hint that says Mend it opens on just that
   showPage(g, w, R) { this.page ||= this.book ??= new Book(this); this.page.draw(R, w, this.fdt || 1 / 60); this.im.end(); if (this.page.shut) this.shutPage(w); }
   /** Closing the book puts new gear and skills on at once. */
