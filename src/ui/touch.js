@@ -20,7 +20,14 @@ Pilot.prototype.drawTouch = function (g, w, st, R, sc) {
   } else if (M === 'block') { knob('ok', rx - 46, by - 52, 32, { hot: this.tr?.ok, label: 'PLACE', off: !this.tr?.ok }); knob('rot', rx - 118, by - 44, 25, { icon: 'ic_rotate', label: 'TURN' }); knob('hold', rx - 106, by - 104, 20, { icon: 'ic_swap', label: 'SWAP' }); knob('back', rx - 42, by - 124, 22, { icon: 'ic_close' }); knob('sell', rx - 166, by - 88, 18, { label: 'LIFT', off: w.phase !== 'build' }); this.cards(g, p, rx - 104, R.y + 50, 58, sc, false); }
   else if (M === 'tower') { const t = w.towerAt(this.cx, this.cy), b = w.blockAt(this.cx, this.cy), k = this.towers(p)[this.sel]; knob('back', rx - 42, by - 124, 22, { icon: 'ic_close' }); if (!t) knob('ok', rx - 46, by - 52, 32, { hot: !!b && p.cash >= w.towerCost(p, k), label: 'BUILD', off: !b }); this.towerBar(g, w, p, R, { right: false, top: false }, R.x + (R.w - 236) / 2, by - (t ? 0 : 6), 236, 0, sc); void TOWERS; }
   let y = R.y + 56; for (const q of this.toast) { text(g, q.s, R.x + 8, y, { color: q.c, outline: '#170c28' }); y += 11; }
-  // fingers
+  this.fingers(g, R, sc, col); this.shaking(g, w, st, R, sc); this.im.end(); void TILE;
+};
+/** In town: walk, talk, open the backpack. */
+Pilot.prototype.townTouch = function (g, w, R, sc) {
+  const rx = R.x + R.w, by = R.y + R.h, p = this.p(w), knob = (...a) => this.knob(g, ...a); this.knobs = []; knob('info', rx - 24, R.y + 26, 18, { icon: 'ic_bag', label: this.P.packs.length ? String(this.P.packs.length) : '' }); knob('pause', rx - 66, R.y + 26, 16, { icon: 'ic_menu' }); knob('ready', rx - 112, R.y + 26, 20, { hot: true, label: 'FIGHT' }); knob('ok', rx - 50, by - 54, 32, { hot: !!this.near, off: !this.near, label: 'TALK' }); knob('shake', rx - 122, by - 44, 24, { icon: 'ic_shake' }); this.fingers(g, R, sc, PLAYER_COLORS[p.col ?? p.i]);
+};
+/** Which finger is the stick, which one aims, which one is on a button. */
+Pilot.prototype.fingers = function (g, R, sc, col) {
+  const D = this.dev, M = this.mode;
   let stick = null, aim = null, on = null; for (const t of input.touches.values()) { const x = t.x / sc, yy = t.y / sc; if (t.fresh && !t.role) { const k = this.knobs.find((q) => (q.box ? inside(q, { x, y: yy }) : Math.hypot(q.x - x, q.y - yy) < q.r + 6)); if (k) { t.role = 'btn'; t.id = k.id; if (!k.off) D.tap(k.tap); input.pointer.used = true; } else if (this.onButton) t.role = 'btn'; else t.role = x < R.x + R.w * 0.42 && yy > R.y + R.h * 0.28 ? 'stick' : 'aim'; } if (t.role === 'stick') stick = t; if (t.role === 'aim') aim = t; if (t.role === 'btn') on = t.id; } this.downOn = on; this.aimT = aim; if (stick) { const dx = (stick.x - stick.x0) / sc, dy = (stick.y - stick.y0) / sc, l = Math.hypot(dx, dy), m = 34; if (l > m) { stick.x0 += (dx / l) * (l - m) * sc; stick.y0 += (dy / l) * (l - m) * sc; } const k = l < 5 ? 0 : Math.min(1, l / 24) / (l || 1); D.mx = dx * k; D.my = dy * k; const X = stick.x0 / sc, Y = stick.y0 / sc; round(g, X, Y, 36, '#0d0718', 0.35); round(g, X, Y, 33, '#5a4288', 0.3); round(g, X + clamp(dx, -m, m), Y + clamp(dy, -m, m), 16, col, 0.75); } else { D.mx = D.my = 0; if (M !== 'bag') { round(g, R.x + 70, by - 70, 34, '#5a4288', 0.18); round(g, R.x + 70, by - 70, 15, '#a896d8', 0.25); } }
-  this.shaking(g, w, st, R, sc); this.im.end(); void TILE;
 };

@@ -1,9 +1,11 @@
 import { input } from './core/input.js';
 import { loadPacks } from './art/atlas.js';
 import { loadArt } from './ui/art.js';
-import { wake, sleep, awake } from './audio/audio.js';
+import { wake, sleep, awake, music } from './audio/audio.js';
 import { text } from './core/font.js';
 import { Run } from './run.js';
+import { Town } from './town.js';
+import { Title, opts } from './ui/menu.js';
 import { newProfile, shelf } from './meta/profile.js';
 import { CLASS_LOOKS } from './art/hero.js';
 const cv = document.getElementById('c'), g = cv.getContext('2d', { alpha: false }), Q = new URLSearchParams(location.search);
@@ -17,8 +19,20 @@ loading(); shelf.load(); await Promise.all([loadArt(), ...PACKS.map((p) => loadP
 let last = performance.now(); app.fps = 60; app.set = (s) => { app.scene?.leave?.(); app.scene = s; };
 function frame(now) { requestAnimationFrame(frame); const dt = Math.min(0.1, (now - last) / 1000); last = now; app.tick(dt); }
 app.tick = (dt) => { app.fps += (1 / Math.max(dt, 0.001) - app.fps) * 0.05; input.poll(dt); const t0 = performance.now(); app.scene?.update(dt); g.setTransform(1, 0, 0, 1, 0, 0); app.scene?.draw(g, W, H, sc, dt); app.ms = performance.now() - t0; input.end(); };
-app.quick = (o = {}) => { const cs = (o.c || 'soldier').split(','), devs = [input.kb1, input.kb2, ...input.pads]; return new Run(cs.map((c, i) => { const P = newProfile(['Rae', 'Bo', 'Kit', 'Moss'][i], c, CLASS_LOOKS[c]); P.opts.col = i; return { dev: o.touch ? input.touch : devs[i], P }; }), { map: o.map || 'suburb', diff: o.diff || 'normal', wave: +(o.wave || 1), seed: +(o.seed || 7), stash: o.stash ? +o.stash : undefined }); };
-window.SHZ = app; if (Q.get('run')) { app.set(app.quick({ map: Q.get('run'), c: Q.get('c'), wave: Q.get('wave'), diff: Q.get('diff'), seed: Q.get('seed'), touch: Q.get('touch') })); if (Q.get('bot')) { const { Bot } = await import('./sim/bot.js'); const r = app.scene, B = r.world.players.map((p) => new Bot(p.i)); r.drive = (I, dt) => B.forEach((b, i) => { I[i] = b.think(r.world, dt); }); } }
+// ---- from place to place ----
+const look = () => ({ gore: opts.gore / 2, numbers: opts.numbers }), RUN = 'shz.run', ready = (s) => { s.app = app; if (s.stage) s.stage.fx.quake = opts.shake; return s; };
+/** A world that plays itself behind the title. */
+async function demo() { const { Bot } = await import('./sim/bot.js'), C = ['soldier', 'engineer', 'ninja', 'sniper'].sort(() => Math.random() - 0.5), maps = ['rooftops', 'suburb', 'mall'], m = maps[(Math.random() * 3) | 0]; try { const r = new Run(C.slice(0, 2).map((c, i) => { const P = newProfile('Rae', c, CLASS_LOOKS[c]); P.opts.col = i; return { dev: { hit: {}, st: {}, kind: 'none' }, P }; }), { map: m, diff: 'easy', wave: 8, seed: (Math.random() * 1e6) | 0, look: look() }); r.quiet = true; const B = r.world.players.map((p) => new Bot(p.i)); r.drive = (I, dt) => B.forEach((b, i) => { I[i] = b.think(r.world, dt); }); for (let i = 0; i < 60 * 9; i++) { r.world.step(Object.fromEntries(B.map((b, k) => [k, b.think(r.world, 1 / 60)])), 1 / 60); } r.world.timer = Math.min(r.world.timer, 4); return r; } catch (e) { console.warn('demo', e.message); return null; } }
+app.title = async () => { for (const d of input.devices) d.taken = false; app.people = null; const T = new Title(app); app.set(T); music('town'); T.demo = await demo(); };
+app.start = (people) => { people.forEach((q, i) => { q.P.opts.col = i; }); app.people = people; app.home(); };
+app.home = () => { const L = app.scene?.pilots?.length ? app.scene.pilots.map((t) => ({ dev: t.dev, P: t.P })) : app.people; if (app.scene?.bank && !app.scene.world.isTown) { app.scene.bank(true); } for (const q of L) if (app.scene && !app.scene.world?.isTown && q.P.brew && app.scene.world) q.P.brew = null; app.people = L; app.set(ready(new Town(L, app, { look: look() }))); };
+app.run = (o) => { const L = app.scene?.pilots?.length ? app.scene.pilots.map((t) => ({ dev: t.dev, P: t.P })) : app.people; app.people = L; app.last = { ...o, seed: o.seed || (Math.random() * 1e9) | 0 }; const r = ready(new Run(L, { ...app.last, look: look() })); r.keep = () => { try { const S = r.world.saved || null; if (S) localStorage.setItem(RUN, JSON.stringify(S)); } catch { /* no room */ } }; app.set(r); };
+/** From the last cleared wave, or from the start. */
+app.again = () => { const S = app.scene.world.saved; app.run(S ? { ...app.last, save: S, map: S.map, diff: S.diff, seed: S.seed, stash: S.stashAt } : app.last); };
+app.savedRun = () => { try { return JSON.parse(localStorage.getItem(RUN) || 'null'); } catch { return null; } };
+app.quick = (o = {}) => { const cs = (o.c || 'soldier').split(','), devs = [input.kb1, input.kb2, ...input.pads]; return cs.map((c, i) => { const P = newProfile(['Rae', 'Bo', 'Kit', 'Moss'][i], c, CLASS_LOOKS[c]); P.opts.col = i; if (o.bucks) P.bucks = +o.bucks; return { dev: o.touch ? input.touch : devs[i], P }; }); };
+window.SHZ = app;
+if (Q.get('run')) { const q = Object.fromEntries(Q); app.people = app.quick(q); if (q.run === 'town') app.home(); else app.run({ map: q.run, diff: q.diff || 'normal', wave: +(q.wave || 1), seed: +(q.seed || 7), stash: q.stash ? +q.stash : undefined }); if (q.bot) { const { Bot } = await import('./sim/bot.js'), r = app.scene, B = r.world.players.map((p) => new Bot(p.i)); r.drive = (I, dt) => B.forEach((b, i) => { I[i] = b.think(r.world, dt); }); } } else app.title();
 /** For tests and photographs: run this many seconds of play as fast as possible, drawing the last few frames. */
 app.skip = (sec) => { for (let i = 0; i < sec * 60; i++) { app.scene.update(1 / 60); if (i > sec * 60 - 40) app.scene.draw(g, W, H, sc, 1 / 60); } };
 requestAnimationFrame((t) => { last = t; app.ready = true; frame(t); });

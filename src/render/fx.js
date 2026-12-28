@@ -16,7 +16,7 @@ export class Fx {
   add(o) { if (this.p.length > 700) this.p.splice(0, 60); o.t = o.t || 0; this.p.push(o); return o; }
   /** Play a baked effect once. */
   play(kind, x, y, o = {}) { if (!has(kind)) return; const n = frames(kind, o.clip); this.add({ k: 'spr', s: kind, x, y, z: o.z || 0, T: o.T || n / 20, n, ...o }); }
-  shake(v) { this.trauma = Math.min(1, this.trauma + v); }
+  shake(v) { this.trauma = Math.min(1, this.trauma + v * (this.quake ?? 1)); }
   // ---- the floor remembers ----
   chunk(x, y, make) { const k = ((y / CH) | 0) * 64 + ((x / CH) | 0); let c = this.chunks.get(k); if (!c && make) { c = { c: makeCanvas(CH, CH), x: ((x / CH) | 0) * CH, y: ((y / CH) | 0) * CH }; c.g = c.c.getContext('2d'); this.chunks.set(k, c); } return c; }
   floor(x, y) { return x >= 0 && y >= 0 && x < this.w && y < this.h && this.solid(x, y); }
