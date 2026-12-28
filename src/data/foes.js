@@ -1,4 +1,4 @@
-// The enemy, in numbers. hp and dmg at wave 1 on Normal; spd px/s; r body radius; cash dropped; bite: what a blow does to the stockpile.
+// The enemy, in numbers. head: where a boss's face is, from its feet (for its portrait); end: what is said when it falls. hp and dmg at wave 1 on Normal; spd px/s; r body radius; cash dropped; bite: what a blow does to the stockpile.
 // from: the first wave it can appear in. w: how common. cost: how much of a wave's budget it takes. move: walk | climb | float | fly.
 export const FOES = {
   shambler: { n: 'Neighbour', hp: 46, dmg: 9, spd: 39, r: 9, cash: 3, bite: 1, from: 1, w: 10, cost: 1, skins: ['rot', 'rotPale', 'rotGrey', 'rotOlive', 'rotBlue'] },
@@ -21,14 +21,14 @@ export const FOES = {
 };
 export const FOE_IDS = Object.keys(FOES);
 export const BOSSES = {
-  landlord: { n: 'The Landlord', t: 'Rent was due yesterday', hp: 1080, dmg: 40, spd: 24, r: 28, bite: 40, cash: 260, acts: ['slam', 'summon'], minion: 'shambler' },
-  hoa: { n: 'Karen of the HOA', t: 'Your lawn is a violation', hp: 1220, dmg: 34, spd: 32, r: 24, bite: 40, cash: 300, acts: ['fines', 'charge', 'summon'], minion: 'runner' },
-  manager: { n: 'The Night Manager', t: 'You called for me?', hp: 1510, dmg: 44, spd: 28, r: 28, bite: 45, cash: 340, acts: ['charge', 'slam', 'summon'], minion: 'bloater' },
-  biggrip: { n: 'The Big Grip', t: 'It just wants to hold on', hp: 1100, dmg: 48, spd: 34, r: 34, bite: 45, cash: 380, acts: ['leap', 'slam', 'summon'], minion: 'grip', move: 'climb' },
-  colonel: { n: 'Colonel Cross', t: 'Velscour Asset Protection', hp: 1660, dmg: 38, spd: 32, r: 22, bite: 45, cash: 420, acts: ['volley', 'airstrike', 'summon'], minion: 'trooper', team: 'v' },
-  choir: { n: 'The Choir', t: 'Everybody, now', hp: 1870, dmg: 30, spd: 20, r: 34, bite: 50, cash: 460, acts: ['scream', 'orbs', 'summon'], minion: 'hollow' },
-  vtitan: { n: 'V-Titan', t: 'Model year next', hp: 2300, dmg: 52, spd: 24, r: 32, bite: 60, cash: 520, acts: ['minigun', 'airstrike', 'slam'], minion: 'drone', team: 'v', robot: 1 },
-  velscour: { n: 'Mr. Velscour', t: 'A pleasure to finally shake your hand', hp: 3020, dmg: 60, spd: 30, r: 20, bite: 80, cash: 800, acts: ['grab', 'orbs', 'blink', 'summon', 'airstrike'], minion: 'trooper', team: 'v' },
+  landlord: { n: 'The Landlord', head: [13, -97], t: 'Rent was due yesterday', end: 'EVICTED', hp: 1080, dmg: 40, spd: 24, r: 28, bite: 40, cash: 260, acts: ['slam', 'summon'], minion: 'shambler' },
+  hoa: { n: 'Karen of the HOA', head: [10, -110], t: 'Your lawn is a violation', end: 'MEMBERSHIP CANCELLED', hp: 1220, dmg: 34, spd: 32, r: 24, bite: 40, cash: 300, acts: ['fines', 'charge', 'summon'], minion: 'runner' },
+  manager: { n: 'The Night Manager', head: [2, -110], t: 'You called for me?', end: 'CLOSING TIME', hp: 1510, dmg: 44, spd: 28, r: 28, bite: 45, cash: 340, acts: ['charge', 'slam', 'summon'], minion: 'bloater' },
+  biggrip: { n: 'The Big Grip', head: [0, -52], t: 'It just wants to hold on', end: 'LOST ITS GRIP', hp: 1100, dmg: 48, spd: 34, r: 34, bite: 45, cash: 380, acts: ['leap', 'slam', 'summon'], minion: 'grip', move: 'climb' },
+  colonel: { n: 'Colonel Cross', head: [5, -120], t: 'Velscour Asset Protection', end: 'DISHONOURABLY DISCHARGED', hp: 1660, dmg: 38, spd: 32, r: 22, bite: 45, cash: 420, acts: ['volley', 'airstrike', 'summon'], minion: 'trooper', team: 'v' },
+  choir: { n: 'The Choir', head: [3, -108], t: 'Everybody, now', end: 'QUIET, PLEASE', hp: 1870, dmg: 30, spd: 20, r: 34, bite: 50, cash: 460, acts: ['scream', 'orbs', 'summon'], minion: 'hollow' },
+  vtitan: { n: 'V-Titan', head: [15, -127], t: 'Model year next', end: 'WARRANTY VOID', hp: 2300, dmg: 52, spd: 24, r: 32, bite: 60, cash: 520, acts: ['minigun', 'airstrike', 'slam'], minion: 'drone', team: 'v', robot: 1 },
+  velscour: { n: 'Mr. Velscour', head: [1, -121], t: 'A pleasure to finally shake your hand', end: 'NO DEAL', hp: 3020, dmg: 60, spd: 30, r: 20, bite: 80, cash: 800, acts: ['grab', 'orbs', 'blink', 'summon', 'airstrike'], minion: 'trooper', team: 'v' },
 };
 export const BOSS_IDS = Object.keys(BOSSES);
 export const ELITES = {
