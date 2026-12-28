@@ -16,10 +16,10 @@ if (process.argv[1].endsWith('shoot.mjs')) {
   const [out, ...jobs] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true });
   const s = await serve(), b = await launch();
   await Promise.all(jobs.map(async (j, i) => {
-    const [u, name, size, script] = j.split('|'), [w, h] = (size || '1440x840').split('x').map(Number), p = await b.newPage({ viewport: { width: w, height: h } }), errs = [];
-    p.on('console', (m) => m.type() === 'error' && errs.push(m.text())); p.on('pageerror', (e) => errs.push(e.stack || e.message));
-    try { await p.goto(s.url + u); await p.waitForFunction(() => document.title === 'ready' || window.SHZ?.ready, null, { timeout: 25000 }); if (script) await p.evaluate(script); await p.waitForTimeout(script ? 700 : 50); await p.screenshot({ path: path.join(out, (name || 'shot' + i) + '.png') }); } catch (e) { errs.push(String(e).slice(0, 300)); }
-    console.log(name || u, errs.length ? '\n  ' + errs.slice(0, 5).join('\n  ') : 'ok');
+    const [u, name, size, script] = j.split('|'), [w, h] = (size || '1440x840').split('x').map(Number), p = await b.newPage({ viewport: { width: w, height: h } }), errs = [], gone = new Set();
+    p.on('console', (m) => { if (m.type() === 'log') console.log(name, m.text().slice(0, 900)); }); p.on('console', (m) => m.type() === 'error' && !m.text().startsWith('Failed to load') && errs.push(m.text())); p.on('response', (r) => r.status() >= 400 && gone.add(r.url().split('/').pop())); p.on('pageerror', (e) => errs.push(e.stack || e.message));
+    try { await p.goto(s.url + u); await Promise.race([p.waitForFunction(() => document.title === 'ready' || window.SHZ?.ready, null, { timeout: 20000 }), new Promise((_, no) => p.on('pageerror', () => setTimeout(() => no(new Error('stopped early')), 300)))]); if (script) await p.evaluate(script); await p.waitForTimeout(script ? 700 : 50); await p.screenshot({ path: path.join(out, (name || 'shot' + i) + '.png') }); } catch (e) { errs.push(String(e).slice(0, 300)); }
+    console.log(name || u, errs.length ? '\n  ' + [...new Set(errs)].slice(0, 6).join('\n  ') : 'ok', gone.size ? 'missing: ' + [...gone].join(' ') : '');
   }));
   await b.close(); s.close();
 }

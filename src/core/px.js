@@ -4,7 +4,7 @@
 // The house light ("Bruised Neon", docs/STYLE_GUIDE.md): cold moon from the upper left, neon bounce from the lower right.
 import { clamp, TAU } from './util.js';
 
-export const C = (hex) => { const h = hex.replace('#', ''); const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16), a = h.length >= 8 ? parseInt(h.slice(6, 8), 16) : 255; return ((a << 24) | (b << 16) | (g << 8) | r) >>> 0; };
+export const C = (hex) => { let h = hex.replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&'); const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16), a = h.length >= 8 ? parseInt(h.slice(6, 8), 16) : 255; return ((a << 24) | (b << 16) | (g << 8) | r) >>> 0; };
 export const css = (c) => `#${[c & 255, (c >> 8) & 255, (c >> 16) & 255].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
 export const rgba = (c, a) => `rgba(${c & 255},${(c >> 8) & 255},${(c >> 16) & 255},${a})`;
 export const mix = (a, b, t) => {

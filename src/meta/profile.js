@@ -5,6 +5,7 @@ import { STARTER, DECK } from '../data/shapes.js';
 import { CLASS_TREES, TOWER_TREES, treeGives, removable } from '../data/trees.js';
 import { SLOTS, makeItem, modsOf, extrasOf, maxLv, lvCost, sellFor, ENCH, PACKS, BRICK_NEED, gemSlots, openPack } from '../data/items.js';
 import { add } from '../data/stats.js';
+import { BREWS } from '../data/npcs.js';
 import { RNG, uid, today, clamp } from '../core/util.js';
 const KEY = 'shz.v1', store = typeof localStorage !== 'undefined' ? localStorage : { getItem: () => null, setItem() {}, removeItem() {} };
 export const needXp = (lv) => Math.round(70 * Math.pow(lv, 1.45) + 40 * lv), needTxp = (lv) => Math.round(24 * Math.pow(lv, 1.35) + 12 * lv), needBond = (lv) => 6 + lv * 5;
@@ -32,7 +33,7 @@ export const cls = (P) => P.classes[P.cls];
 export const points = (P, c = P.cls) => P.classes[c].lv - 1 + (P.album.pts || 0) - P.classes[c].tree.length;
 export const towerOf = (P, k) => (P.towers[k] ??= { xp: 0, lv: 1, own: [], cards: [null, null, null, null, null, null] }), tPoints = (P, k) => towerOf(P, k).lv - 1 - towerOf(P, k).own.length;
 export function specOf(P) {
-  const C = cls(P), T = treeGives(CLASS_TREES[P.cls], C.tree), mods = add({}, T.mods); for (const s of SLOTS) add(mods, modsOf(item(P, P.eq[s]))); const pet = item(P, P.eq.pet); if (pet) add(mods, modsOf(pet)); add(mods, albumMods(P)); const guns = C.guns.map((u) => item(P, u)), towers = {};
+  const C = cls(P), T = treeGives(CLASS_TREES[P.cls], C.tree), mods = add({}, T.mods); for (const s of SLOTS) add(mods, modsOf(item(P, P.eq[s]))); const pet = item(P, P.eq.pet); if (pet) add(mods, modsOf(pet)); add(mods, albumMods(P)); if (P.brew && BREWS[P.brew]) add(mods, BREWS[P.brew].m); const guns = C.guns.map((u) => item(P, u)), towers = {};
   for (const g of guns) if (g) { const m = modsOf(g); for (const s of ['leech', 'cash', 'xp']) if (m[s]) mods[s] = (mods[s] || 0) + m[s]; }
   for (const k of CLASSES[P.cls].towers) { const t = towerOf(P, k), g = treeGives(TOWER_TREES[k], t.own), m = add({}, g.mods), x = { ...g.x }; for (const u of t.cards) { const it = item(P, u); if (it) { add(m, modsOf(it)); add(x, extrasOf(it)); } } for (const [s, cap] of [['dbl', 0.6], ['stunC', 0.35], ['exec', 0.12]]) if (x[s] > cap && !g.x[s]) x[s] = cap; m.tDmg = (m.tDmg || 0) + (t.lv - 1) * 0.012; towers[k] = { mods: m, x, lv: t.lv }; }
   const deck = P.deck.map((u) => item(P, u)).filter(Boolean).map((it) => ({ s: it.id, b: it.b && BRICKS[it.b] && (!BRICKS[it.b].cls || BRICKS[it.b].cls === P.cls) ? it.b : 'brick', r: it.r, p: it.p, u: it.u })), bricks = {}; for (const b in P.bricks) bricks[b] = P.bricks[b].lv; const bonds = {}; for (const id in P.bonds) bonds[id] = P.bonds[id].lv;

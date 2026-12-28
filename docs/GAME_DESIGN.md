@@ -26,8 +26,10 @@ blocks, and defend one stockpile against 300 waves. Between waves and between ru
 | `~` pit (drop between roofs, fountain, atrium) | no | no | yes |
 | `#` wall (house walls, stair huts, shop walls) | no | no | **no** |
 
-- **Blocks** stop enemies. Enemies cannot hurt them. Players can hop on top and walk along them.
-- A block is refused if it would seal off *any* spawn point or *any* living enemy from the stockpile, would trap a player with nowhere to stand, or overlaps something. The ghost piece shows green or red per cell and says why.
+- **Blocks** stop enemies. Enemies cannot hurt them. Players and their pets **hop up** onto them and **hop off** again: a real little jump that starts just before the edge, with a puff of dust and a thud. On top they walk along the wall.
+- **Towers never stop a player.** You walk straight through them. A tower turns to glass while anybody stands behind it.
+- **Blocks can be laid over blocks.** The new piece takes the cells it covers. A tower standing there is left exactly as it is, on the brick it already has; plain brick never replaces a better one. Lifting the piece brings back what was under it.
+- A block is refused if it would seal off *any* spawn point or *any* living enemy from the stockpile, or if a new cell is not build ground. The ghost piece shows green or red per cell and says why.
 - All spawn points that this map can use are marked from the start with a number; the ones used by the *next* wave pulse, and a line of arrows shows the path the dead will take right now.
 - **Critical squares**: a few ground cells glow. A tower on a block that covers one gets its bonus (fire rate, range, critical chance, extra projectiles, damage, or two of these at once). More of them, and stronger, with wave, level and skills.
 

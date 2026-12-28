@@ -9,9 +9,10 @@ export class Im {
   constructor(dev) { this.dev = dev; this.focus = null; this.items = []; this.prev = []; this.scroll = {}; this.drag = null; this.want = null; this.tip = null; }
   /** scale: canvas pixels for one interface pixel. mouse: does the pointer belong to this person? */
   begin(g, scale, mouse) { this.g = g; this.mouse = mouse; const P = input.pointer; this.px = P.x / scale; this.py = P.y / scale; this.items = []; this.clip = null; this.tip = null; this.moved = P.moved > (this.lastMove || 0); if (this.moved) this.lastMove = P.moved; }
-  over(x, y, w, h) { if (!this.mouse || !input.pointer.on) return false; if (this.clip) { const c = this.clip; if (this.px < c[0] || this.py < c[1] || this.px >= c[0] + c[2] || this.py >= c[1] + c[3]) return false; } return this.px >= x && this.py >= y && this.px < x + w && this.py < y + h; }
+  over(x, y, w, h) { if (this.mute || !this.mouse || !input.pointer.on) return false; if (this.clip) { const c = this.clip; if (this.px < c[0] || this.py < c[1] || this.px >= c[0] + c[2] || this.py >= c[1] + c[3]) return false; } return this.px >= x && this.py >= y && this.px < x + w && this.py < y + h; }
   /** Something that can be chosen. Returns { hot, hit, alt } */
   item(id, x, y, w, h, o = {}) {
+    if (this.mute) return { hot: this.focus === id, hit: false, alt: false, sell: false };
     this.items.push({ id, x, y, w, h, sc: this.area }); const P = input.pointer, inside = this.over(x, y, w, h); if (inside && this.moved && !input.touchMode && !this.drag) this.focus = id; let hit = false; if (inside && P.hit && !P.used) { this.press = id; } if (inside && P.up && this.press === id && !this.dragged) { hit = true; this.focus = id; P.used = true; } const hot = this.focus === id; if (hot && this.dev?.hit.ok) { hit = true; this.dev.hit.ok = false; } if (hit && !o.quiet) sfx(o.off ? 'no' : 'ok', { v: 0.6 }); return { hot, hit: hit && !o.off, alt: hot && !!this.dev?.hit.hold, sell: hot && !!this.dev?.hit.sell };
   }
   button(id, label, x, y, w, h = 20, o = {}) { const r = this.item(id, x, y, w, h, o); button(this.g, label, Math.round(x), Math.round(y), Math.round(w), Math.round(h), { hot: r.hot, off: o.off, icon: o.icon, on: o.on }); return r.hit; }
