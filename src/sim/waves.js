@@ -1,0 +1,18 @@
+// What walks in, and when. A wave is worked out from its number and the run's seed alone, so the next one can be shown beforehand.
+import { FOES, FOE_IDS, BOSS_IDS, ELITE_IDS, DIFFS } from '../data/foes.js';
+import { RNG, clamp } from '../core/util.js';
+export const THEMES = {
+  mixed: { n: 'Neighbourhood Watch', w: 10, from: 1 }, rush: { n: 'Morning Jog', w: 3, from: 4, only: ['runner', 'hound', 'crawler'] }, fat: { n: 'All You Can Eat', w: 2, from: 9, only: ['bloater', 'shambler', 'brute'] }, crawl: { n: 'Mind Your Ankles', w: 2, from: 7, only: ['crawler', 'grip'] }, company: { n: 'Company Visit', w: 3, from: 14, only: ['trooper', 'riot', 'hound', 'exorcist', 'stitcher', 'heavy'] }, air: { n: 'Look Up', w: 2, from: 25, only: ['drone', 'hollow', 'psyop'] },
+  spit: { n: 'Say Aah', w: 2, from: 12, only: ['spitter', 'shambler'] }, choir: { n: 'Choir Practice', w: 2, from: 18, only: ['screamer', 'runner', 'shambler'] }, horde: { n: 'The Whole Street', w: 2, from: 8, only: ['shambler'], n_: 1.9, hp: 0.7 }, hands: { n: 'Show of Hands', w: 2, from: 15, only: ['grip'], n_: 1.3 }, brutes: { n: 'Heavy Lifting', w: 2, from: 21, only: ['brute', 'heavy', 'riot'] }, elite: { n: 'V.I.P. List', w: 2, from: 20, elite: 0.3 },
+};
+/** → { w, boss, theme, name, spawns: [ids], groups: [{ k, n, at, gap, spawn, elite }], count } */
+export function planWave(w, seed, diffId, players, nSpawns) {
+  const R = new RNG((seed ^ Math.imul(w, 2654435761)) >>> 0), D = DIFFS[diffId], boss = w % 10 === 0 ? BOSS_IDS[(w / 10 - 1) % BOSS_IDS.length] : null, pool = Object.entries(THEMES).filter(([, t]) => w >= t.from), theme = boss ? 'mixed' : w < 4 ? 'mixed' : R.weighted(pool.map(([k, t]) => [k, t.w])), T = THEMES[theme];
+  const open = Math.min(nSpawns, w === 1 ? 1 : w < 5 ? 2 : w < 12 ? 3 : 2 + R.int(1, clamp(1 + (w / 12) | 0, 2, nSpawns - 2))), spawns = R.shuffle(Array.from({ length: nSpawns }, (_, i) => i)).slice(0, open).sort((a, b) => a - b);
+  let budget = (9 + 2.4 * w + Math.pow(w, 1.3) * 0.5) * D.count * (0.62 + 0.38 * players) * (boss ? 0.55 : 1) * (T.n_ || 1), kinds = FOE_IDS.filter((k) => w >= FOES[k].from && (!T.only || T.only.includes(k))); if (!kinds.length) kinds = ['shambler']; const groups = [], cap = Math.min(44 + w * 0.6, 130) * (0.8 + 0.2 * players); let n = 0, at = 0.5;
+  // when there is more budget than bodies allowed on the map, the rest makes them tougher instead
+  const avg = kinds.reduce((a, k) => a + FOES[k].cost * FOES[k].w, 0) / kinds.reduce((a, k) => a + FOES[k].w, 0), over = Math.max(1, budget / (cap * avg)); if (over > 1) budget /= over;
+  while (budget > 0.5 && n < cap) { const k = R.weighted(kinds.map((q) => [q, FOES[q].w * (w - FOES[q].from < 3 && FOES[q].from > 1 ? 2.2 : 1) / (q === 'shambler' && w > 40 ? 2 : 1)])), F = FOES[k], size = F.pack || (F.cost > 6 ? 1 : R.int(3, 6 + Math.min(8, w >> 3))), m = Math.max(1, Math.min(size, Math.ceil(budget / F.cost))), el = w >= 15 && R.chance((T.elite || 0.05) + w * 0.0008) ? R.pick(ELITE_IDS) : null; groups.push({ k, n: m, at, gap: F.pack ? 0.12 : clamp(0.62 - w * 0.004, 0.18, 0.62) * R.range(0.7, 1.3), spawn: R.pick(spawns), elite: el }); n += m; budget -= m * F.cost * (el ? 1.5 : 1); at += (F.pack ? 1.6 : m * 0.5) * clamp(1.15 - w * 0.006, 0.5, 1.15) + R.range(0.2, 1.1); }
+  if (boss) { groups.push({ k: boss, boss: true, n: 1, at: 2.5, gap: 0, spawn: spawns[0] }); if (w >= 100) groups.push({ k: BOSS_IDS[((w / 10 - 1) * 3 + 2) % BOSS_IDS.length], boss: true, n: 1, at: 16, gap: 0, spawn: spawns[spawns.length - 1] }); }
+  return { w, boss, theme, name: boss ? null : T.n, spawns, groups, tough: over * (T.hp || 1), count: groups.reduce((a, g) => a + g.n, 0), kinds: [...new Set(groups.map((g) => g.k))] };
+}

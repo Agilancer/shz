@@ -1,0 +1,53 @@
+<!doctype html>
+<meta charset="utf-8"><title>loading</title>
+<style>html,body{margin:0;background:#2b2440;overflow:hidden}canvas{display:block;image-rendering:pixelated}</style>
+<canvas id="c"></canvas>
+<script type="module">
+// Everything on the card table. #cards (default), #packs, #ui, #icons or #speed; add &s=2 for the zoom. Prints what it measured to the console and to window.board.
+import { loadPacks, kinds } from '../src/art/atlas.js';
+import * as A from '../src/ui/cardart.js';
+import { text, textW } from '../src/core/font.js';
+import { RNG } from '../src/core/util.js';
+import { makeItem, PACK_IDS, WEAR, GEMS, ENCH, TCARDS, PERKS, nameOf } from '../src/data/items.js';
+import { STATS } from '../src/data/stats.js';
+import { SKILLS, BRICKS, CRITS, GUNS } from '../src/data/arsenal.js';
+import { RULES } from '../src/data/trees.js';
+import { SHAPES } from '../src/data/shapes.js';
+import { ACTIONS } from '../src/core/input.js';
+const q = location.hash.slice(1).split('&'), page = q[0] || 'cards', S = +(q.find((a) => a.startsWith('s=')) || 's=1').slice(2), T0 = +(q.find((a) => a.startsWith('t=')) || 't=0.3').slice(2), cv = document.getElementById('c'), W = Math.floor(innerWidth / S), H = Math.floor(innerHeight / S), g = cv.getContext('2d');
+cv.width = W; cv.height = H; cv.style.width = W * S + 'px'; cv.style.height = H * S + 'px'; g.imageSmoothingEnabled = false; g.fillStyle = '#352c50'; g.fillRect(0, 0, W, H);
+const R = new RNG(11), out = (window.board = { page }), mk = (k, r, o = {}) => { const it = makeItem(R, k, { r, ...o }); it.f = o.f ? 1 : 0; it.lv = o.lv ?? 1 + R.int(0, r * 4); it.st = o.st ?? (r > 1 ? R.int(0, 3) : 0); it.n = o.n || 0; if (it.g && o.gems) it.g = Array.from({ length: o.gems }, () => makeItem(R, 'gem', { r: Math.min(5, r) })); if (it.g && o.e) it.e = makeItem(R, 'ench', { r }); return it; };
+const pages = {
+  cards() {
+    const L = [mk('gun', 0, { id: 'pistol' }), mk('gun', 1, { id: 'shotgun' }), mk('gun', 2, { id: 'plasma', f: 1, gems: 1 }), mk('gun', 3, { id: 'sniper', gems: 2, e: 1 }), mk('gun', 4, { id: 'minigun', gems: 2, st: 4 }), mk('gun', 5, { id: 'dragonlauncher', gems: 3, e: 1, st: 5, lv: 48 }), mk('gun', 5, { id: 'katana', f: 1, gems: 3, e: 1, st: 2 }),
+      mk('helm', 0, { id: 'cap' }), mk('chest', 1, { id: 'jacket' }), mk('arms', 2, { id: 'cyber' }), mk('feet', 3, { id: 'jet' }), mk('cape', 4, { id: 'royal' }), mk('back', 5, { id: 'angel' }), mk('helm', 4, { id: 'crown', f: 1 }),
+      mk('pet', 0, { id: 'mutt' }), mk('pet', 3, { id: 'ghost' }), mk('shape', 1, { id: 'u5' }), mk('shape', 3, { id: 'ring8' }), mk('shape', 5, { id: 'hand11' }), mk('tcard', 1, { id: 'plug' }), mk('tcard', 2, { id: 'lens' }), mk('bcard', 2, { id: 'powder' }), mk('ench', 3), mk('gem', 4, { id: 'ruby' }), mk('gem', 5, { id: 'diamond' }), mk('dye', 1), mk('ench', 5, { f: 1 }), mk('tcard', 4)];
+    let x = 50, y = 68; for (const it of L) { if (x > W - 44) { x = 50; y += 132; } A.drawCard(g, it, x, y, { t: T0, glow: it.r === 5 ? 1 : 0 }); x += 98; }
+    y += 132; x = 50; if (y < H - 60) { [0, 0.18, 0.36, 0.44, 0.58, 0.74, 1].forEach((f) => { A.drawCard(g, L[5], x, y, { t: T0, flip: f }); x += 92; }); A.drawCard(g, L[12], x, y - 20, { t: T0, small: 1 }); A.drawCard(g, L[2], x + 106, y, { t: T0, tilt: 0.12, glow: '#40d0ee' }); }
+    x = 26; y += 92; const kindsL = ['gun', ...Object.keys(WEAR), 'pet', 'shape', 'tcard', 'bcard', 'ench', 'gem', 'dye']; for (let i = 0; i < 80; i++) { const k = i < 16 ? 'gun' : kindsL[i % kindsL.length], it = mk(k, i % 6, { f: i % 11 === 5, gems: i % 3, n: i % 9 === 3, ...(i < 16 ? { id: Object.keys(GUNS)[i] } : {}) }); if (x > W - 22) { x = 26; y += 48; } A.cardTile(g, it, x, y, { t: T0, hot: i === 4, used: i % 7 === 2, dim: i % 13 === 9 }); x += 48; }
+  },
+  packs() {
+    let x = 58, y = 78; PACK_IDS.forEach((id) => { A.drawPack(g, id, x, y, { t: T0 }); x += 106; }); x = 66; y += 196; [0.12, 0.3, 0.5, 0.68, 0.76, 0.84, 0.94].forEach((k, i) => { A.drawPack(g, PACK_IDS[(i * 4 + 1) % 9], x, y, { t: T0 + i * 0.2, tear: k, glow: i % 6, shake: 1 }); x += 134; });
+    y += 150; A.logo(g, 196, y, 0); A.logo(g, 580, y, 3 / 7); A.logo(g, 840, y - 34, 0, { small: 1 }); A.logo(g, 840, y + 24, 0, { small: 1 });
+  },
+  ui() {
+    let x = 10, y = 10; for (const k of ['pn_dark', 'pn_paper', 'pn_tin', 'pn_velvet', 'pn_v', 'pn_slot', 'pn_slot_hot']) { A.panel(g, k, x, y, 128, 58); text(g, k, x + 12, y + 12, { color: '#ffd84c' }); text(g, 'The quick brown fox', x + 12, y + 26); text(g, 'jumps the dead.', x + 12, y + 36, { color: '#c8b8e8' }); x += 136; if (x > W - 128) { x = 10; y += 66; } }
+    if (x > 10) y += 66; x = 10; y += 4; for (const o of [{}, { hot: 1 }, { off: 1 }, { on: 1 }, { down: 1, hot: 1 }, { icon: 'ic_play' }, { icon: 'ic_bag', hot: 1 }, { icon: 'ic_lock', off: 1 }]) { A.button(g, 'PLAY', x, y, 90, 20, o); A.button(g, 'Open a pack', x, y + 26, 90, 26, o); x += 97; } A.button(g, 'A very long label indeed', x, y, 80, 20); A.button(g, '', x, y + 26, 26, 26, { icon: 'ic_close' }); A.panel(g, 'bar_frame', x + 34, y + 26, 80, 10); A.panel(g, 'pn_slot', x + 90, y, 24, 24); A.panel(g, 'pn_v', x + 34, y + 38, 80, 14);
+    y += 66; for (const d of ['kb', 'kb2', 'pad']) { x = 10; for (const a of ACTIONS) { const w = A.keyGlyph(g, d, a, x, y); if (w) { x += w + 3; text(g, a, x, y); x += textW(a) + 9; if (x > W - 70) { x = 10; y += 15; } } } y += 17; }
+    x = 42; y += 34; for (const v of [0, 1, 2]) { A.icon(g, 'touch_ring', x, y, { v }); A.icon(g, 'ic_tower', x, y); x += 70; } for (const v of [0, 1, 2]) { A.icon(g, 'touch_ring_s', x, y, { v }); A.icon(g, 'ic_swap', x, y); x += 50; } A.icon(g, 'touch_base', x + 20, y); A.icon(g, 'touch_stick', x + 26, y - 6); x += 100; for (const m of ['mv_up', 'mv_right', 'mv_down', 'mv_left']) { A.panel(g, 'pn_slot_hot', x - 26, y - 26, 52, 52); A.icon(g, m, x, y); x += 58; } A.cursor(g, x, y - 6); 
+    x = 20; y += 62; for (const n of ['node_small', 'node_notable', 'node_key', 'node_shape', 'node_ban', 'node_heart']) for (const v of [0, 1, 2]) { const c = { node_small: 24, node_key: 46, node_heart: 50 }[n] || 36; A.icon(g, n, x + c / 2 - 12, y, { v }); if (n !== 'node_small') A.icon(g, n === 'node_key' ? 'ru_echo' : n === 'node_heart' ? 'ic_skull' : 'im_crit', x + c / 2 - 12, y, { off: !v }); x += c; } A.icon(g, 'ic_nothing_here', W - 16, y); y += 36; this.icons(y);
+  },
+  icons(top = 20) {
+    const L = [...'cash,buck,xp,point,dust,ammo,heart,coin,pack,stash,shake,bond,timer,skull,crown,lock,new,star,foil,block,tower,rotate,hold,swap,deck,tree,bag,wardrobe,pet,map,play,ready,pause,settings,save,wifi,quest,gift,album,sell,up,aim,repair,train,eye,close,back,plus,minus,check,arrow,speed1,speed2,speed3,sound,music,player'.split(',').map((n) => 'ic_' + n), ...Object.keys(SKILLS).map((k) => 'ic_' + k), ...Object.keys(STATS).map((k) => 'ic_s_' + k), ...Object.keys(STATS).map((k) => 'im_' + k), ...Object.keys(GEMS).flatMap((k) => [0, 1, 2, 3, 4, 5].map((v) => ['gem_' + k, v])), ...Object.keys(ENCH).map((k) => 'ench_' + k), ...Object.keys(TCARDS).map((k) => 'tc_' + k), ...Object.keys(BRICKS).map((k) => 'bk_' + k), ...Object.keys(PERKS).map((k) => 'pk_' + k), ...Object.keys(CRITS).map((k) => 'cr_' + k), 'dye', ...['fire', 'ice', 'shock', 'poison', 'void', 'phys'].map((k) => 'el_' + k), ...Object.keys(RULES).map((k) => 'ru_' + k), 'mv_up', 'mv_right', 'mv_down', 'mv_left'];
+    let x = 20, y = top; for (const n of L) { const [k, v] = Array.isArray(n) ? n : [n, 0], c = k.startsWith('im_') ? 18 : 37; if (x > W - 18) { x = 20; y += 37; } A.icon(g, k, x, y, { v }); x += c; } out.icons = L.length;
+  },
+  speed() {
+    const C = Array.from({ length: 6 }, (_, i) => mk('gun', i, { f: i & 1 })), B = Array.from({ length: 40 }, (_, i) => mk(['gun', 'helm', 'pet', 'gem', 'shape'][i % 5], i % 6, { f: i % 9 === 0 })), one = (t) => { C.forEach((it, i) => A.drawCard(g, it, 60 + i * 100, 80, { t })); B.forEach((it, i) => A.cardTile(g, it, 30 + (i % 20) * 46, 180 + Math.floor(i / 20) * 46, { t })); }; let t0 = performance.now(); one(0); out.first = +(performance.now() - t0).toFixed(1); for (let i = 0; i < 40; i++) one(i / 30); g.getImageData(0, 0, 1, 1); t0 = performance.now(); for (let i = 0; i < 300; i++) one(i / 60); out.frame = +((performance.now() - t0) / 300).toFixed(3); text(g, JSON.stringify(out), 20, 300); console.log(JSON.stringify(out));
+  },
+};
+try {
+  await loadPacks(['cards', 'heroes', 'guns', 'pets'], null, '../assets/'); const w = console.warn; console.warn = (...a) => { (out.warned ??= []).push(a.join(' ')); w(...a); }; pages[page](); const bad = (out.warned || []).filter((m) => !m.includes('nothing_here')); if (bad.length) console.error(bad.join('\n'));
+  if (page === 'cards') { const wide = []; for (const k of Object.keys(GUNS)) if (textW(nameOf({ k: 'gun', id: k })) > 72) wide.push(k); for (const k of Object.keys(SHAPES)) if (textW(SHAPES[k].name) > 72) wide.push(k); out.wide = wide; }
+} catch (e) { console.error(e.stack || e); }
+void kinds; document.title = 'ready';
+</script>

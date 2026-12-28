@@ -1,0 +1,11 @@
+{
+  "name": "secret-handshake-z",
+  "version": "0.1.0",
+  "description": "Secret Handshake Z: a 1-4 player pixel-art hero tower defense with card-deck mazing.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/run.mjs"
+  }
+}

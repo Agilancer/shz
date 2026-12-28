@@ -1,0 +1,45 @@
+<!doctype html>
+<meta charset="utf-8"><title>loading</title>
+<style>html,body{margin:0;background:#2b2d44;overflow:hidden}canvas{display:block;image-rendering:pixelated}</style>
+<canvas id="c"></canvas>
+<script type="module">
+// The dressing room test. #heroes (default), #guns, #pets or #all; add &s=3 for the zoom. Prints what it measured to the console and to window.board.
+import { loadPacks, at, draw, dress, kinds } from '../src/art/atlas.js';
+import * as H from '../src/art/hero.js';
+import * as G from '../src/art/guns.js';
+const q = location.hash.slice(1).split('&'), page = q[0] || 'heroes', S = +(q.find((a) => a.startsWith('s=')) || 's=3').slice(2), cv = document.getElementById('c'), W = Math.floor(innerWidth / S), HH = Math.floor(innerHeight / S);
+cv.width = W; cv.height = HH; cv.style.width = W * S + 'px'; cv.style.height = HH * S + 'px'; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.fillStyle = '#3e405a'; g.fillRect(0, 0, W, HH);
+let seed = 7; const rng = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+const W_ = (k, R, T, X) => ({ k, R, T, G: X });
+const TOWN = {
+  smith: { skin: 'skin1', hair: 'none', hairC: 'hairRed', eye: 'leather', mood: 1, legs: W_('jeans', 'char', 'leather'), face: W_('beard'), chest: W_('apron', 'leather', 'rust'), arms: W_('gauntlet', 'gun', 'brass', 'fire'), feet: W_('boot', 'leather', 'char') },
+  clerk: { skin: 'skin5', hair: 'sweep', hairC: 'hairBrown', eye: 'jade', mood: 0, legs: W_('jeans', 'navy', 'leather'), face: W_('glasses', 'brass'), chest: W_('suit', 'teal', 'sun'), feet: W_('shoe', 'leather', 'brass') },
+  seer: { skin: 'skin2', hair: 'long', hairC: 'hairInk', eye: 'violet', mood: 2, glow: 'psy', legs: W_('skirt', 'violet', 'plum'), face: W_('veil', 'magenta', 'gold', 'psy'), helm: W_('hood', 'violet', 'gold'), chest: W_('dress', 'violet', 'gold', 'psy'), feet: W_('shoe', 'plum', 'gold') },
+  granny: { skin: 'skin0', hair: 'bun', hairC: 'hairWhite', eye: 'hairBlue', mood: 2, tie: 'gold', legs: W_('skirt', 'plum', 'cream'), face: W_('glasses', 'gold'), chest: W_('dress', 'jade', 'cream', 'red'), feet: W_('shoe', 'leather', 'brass'), cape: W_('short', 'magenta', 'cream', 'gold') },
+  dandy: { skin: 'skin3', hair: 'curls', hairC: 'hairInk', eye: 'sun', mood: 1, legs: W_('jeans', 'violet', 'gold'), face: W_('moustache'), helm: W_('fedora', 'violet', 'gold', 'cyan'), chest: W_('suit', 'violet', 'sun'), arms: W_('glove', 'snow', 'gold'), feet: W_('shoe', 'char', 'gold') },
+  hobo: { skin: 'skin1', hair: 'wolf', hairC: 'hairBrown', eye: 'steel', mood: 2, legs: W_('cargo', 'earth', 'rust'), face: W_('beard'), helm: W_('beret', 'olive', 'rust'), chest: W_('coat', 'earth', 'rust'), arms: W_('glove', 'plum', 'tan'), feet: W_('boot', 'leather', 'tan'), back: W_('pack', 'rust', 'olive') },
+  mayor: { skin: 'skin5', hair: 'buzz', hairC: 'hairWhite', eye: 'cyan', mood: 2, legs: W_('jeans', 'char', 'gold'), face: W_('moustache'), helm: W_('crown', 'gold', 'crimson', 'cyan'), chest: W_('suit', 'crimson', 'gold'), feet: W_('shoe', 'char', 'gold'), cape: W_('royal', 'crimson', 'gold', 'cyan') },
+  watchman: { skin: 'skin4', hair: 'buzz', hairC: 'hairInk', eye: 'sun', mood: 1, legs: W_('cargo', 'navy', 'char'), face: W_('goatee'), helm: W_('cap', 'navy', 'brass'), chest: W_('coat', 'navy', 'brass'), arms: W_('glove', 'char', 'brass'), feet: W_('boot', 'char', 'brass'), back: W_('radio', 'gun', 'brass', 'toxic') },
+};
+const GUN_OF = { soldier: ['rifle', 1], engineer: ['plasma', 2], ninja: ['smg', 2], sniper: ['sniper', 2] }, PETS = ['mutt', 'cat', 'crow', 'rat', 'bot', 'slime', 'ghost', 'shakey', 'hedgehog', 'bat', 'goblin', 'tortoise'], out = (window.board = { page, ms: [] });
+function heroes() {
+  const time = (l) => { const t = performance.now(), s = H.heroSheet(l); out.ms.push(+(performance.now() - t).toFixed(1)); return s; }, CL = Object.entries(H.CLASS_LOOKS); let y = 74;
+  // the four classes: armed, both ways, running, greeting
+  CL.forEach(([id, l], n) => { const s = time(l), x = 34 + n * Math.floor(W / 4), [k, t] = GUN_OF[id], gun = G.gunSprite(k, { glove: l.arms?.R, sleeve: l.chest.R }, t); draw(g, s, at(s, 'gun_idle', 'f', 0), x, y); const [gx, gy] = H.gripAt('gun_idle', 'f', 0); G.drawGun(g, gun, x + gx, y + gy, 0.25); const pet = dress('pet_' + ['mutt', 'bot', 'cat', 'crow'][n], {}, 2); draw(g, s, at(s, 'idle', 'b', 0), x + 62, y); draw(g, pet, at(pet, 'idle', 'f', 0), x + 20, y + 26); });
+  y += 100; CL.forEach(([id, l], n) => { const s = H.heroSheet(l), x = 26 + n * Math.floor(W / 4); draw(g, s, at(s, 'hi', 'f', 1), x, y); const p = H.palmAt('hi', 'f', 1); draw(g, s, at(s, 'run', 'f', 2), x + 60, y); g.drawImage(H.portrait(l, 24, 24), x + 72, y - 74); if (!Number.isFinite(p[0])) console.error('palm'); });
+  // the town, then strangers
+  y += 80; const T = [...Object.values(TOWN)]; let x = 24; for (const l of T) { const s = time(l); draw(g, s, at(s, 'idle', 'f', 0), x, y); x += Math.floor(W / 8.2); }
+  while (y + 74 < HH) { y += 76; x = 24; while (x < W - 20) { const s = time(H.randomLook(rng)); draw(g, s, at(s, 'idle', 'f', 0), x, y); x += 47; } }
+  const m = out.ms.slice(1).sort((a, b) => a - b); console.log(`heroSheet: first ${out.ms[0]} ms, median ${m[m.length >> 1]} ms, worst ${m[m.length - 1]} ms, ${m.length + 1} looks`);
+}
+function guns() {
+  let x = 4, y = 4, rh = 0; for (const k of G.GUN_KINDS) { for (let t = 0; t < 3; t++) { const c = G.gunIcon(k, {}, t); if (x + c.width > W - 4) { x = 4; y += rh + 4; rh = 0; } g.drawImage(c, x, y); x += c.width + 5; rh = Math.max(rh, c.height); } }
+  y += rh + 40; x = 48; for (const [i, k] of G.GUN_KINDS.entries()) { const a = (i * 2 * Math.PI) / 16 + 0.2, s = G.gunSprite(k, {}, i % 3); if (x > W - 40) { x = 48; y += 74; } G.drawGun(g, s, x, y, a, 0, i % 2 ? i % 4 === 1 : false); const m = G.muzzle(k, a); g.fillStyle = '#fff'; g.fillRect(x + m[0], y + m[1], 1, 1); x += Math.floor(W / 8); }
+}
+function pets() { let x = 24, y = 50; for (const p of PETS) { for (let v = 0; v < 3; v++) for (const w of ['f', 'b']) { const s = dress('pet_' + p, {}, v); if (x > W - 22) { x = 24; y += 56; } draw(g, s, at(s, w === 'f' ? 'idle' : 'walk', w, 1), x, y); x += 41; } } }
+try {
+  await loadPacks(page === 'heroes' ? ['heroes', 'guns', 'pets'] : [page], null, '../assets/'); ({ heroes, guns, pets })[page]();
+  if (page === 'heroes') { const miss = [...H.HAIRS.filter((h) => h.id !== 'none').map((h) => 'h_hair_' + h.id), ...[['face', H.FACES], ['helm', H.HELMS], ['chest', H.CHESTS], ['arms', H.ARMS], ['feet', H.FEET], ['cape', H.CAPES], ['back', H.BACKS], ['legs', H.LEGS]].flatMap(([n, L]) => L.map((e) => `h_${n}_${e.id}`)), ...G.GUN_KINDS, ...G.GUN_KINDS.map((k) => k + '_icon'), ...PETS.map((p) => 'pet_' + p)].filter((k) => !kinds[k]); if (miss.length) console.error('missing kinds: ' + miss.join(', ')); else console.log('every kind is there'); }
+} catch (e) { console.error(e.stack || e); }
+document.title = 'ready';
+</script>

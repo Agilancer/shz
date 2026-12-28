@@ -1,0 +1,15 @@
+// Every number that can be changed by a skill node, card, gem, pet, brick or square. A set of modifiers is a plain object { dmg: 0.1, crit: 0.05 };
+// they add up. `pct`: shown as a percentage. `v`: what one Common card point of it is worth (rarity and level multiply it).
+export const STATS = {
+  dmg: { n: 'gun damage', pct: 1, v: 0.05 }, rate: { n: 'fire rate', pct: 1, v: 0.035 }, crit: { n: 'critical chance', pct: 1, v: 0.018 }, critDmg: { n: 'critical damage', pct: 1, v: 0.08 }, range: { n: 'gun range', pct: 1, v: 0.035 },
+  proj: { n: 'extra projectile', v: 0.12, int: 1 }, pierce: { n: 'pierce', v: 0.2, int: 1 }, splash: { n: 'blast size', pct: 1, v: 0.05 }, knock: { n: 'knockback', pct: 1, v: 0.08 },
+  hp: { n: 'life', pct: 1, v: 0.05 }, regen: { n: 'life per second', v: 0.4 }, armor: { n: 'armour', pct: 1, v: 0.022 }, speed: { n: 'move speed', pct: 1, v: 0.018 }, dodge: { n: 'dodge', pct: 1, v: 0.012 }, leech: { n: 'life on kill', v: 0.4 }, thorns: { n: 'thorns', v: 6 },
+  ammo: { n: 'ammo found', pct: 1, v: 0.06 }, ammoMax: { n: 'ammo carried', pct: 1, v: 0.06 }, cash: { n: 'cash from kills', pct: 1, v: 0.03 }, xp: { n: 'experience', pct: 1, v: 0.03 }, luck: { n: 'luck', pct: 1, v: 0.03 }, magnet: { n: 'pickup reach', pct: 1, v: 0.1 }, bucks: { n: 'Hollow Bucks', pct: 1, v: 0.03 },
+  tDmg: { n: 'tower damage', pct: 1, v: 0.045 }, tRate: { n: 'tower fire rate', pct: 1, v: 0.03 }, tRange: { n: 'tower range', pct: 1, v: 0.025 }, tCrit: { n: 'tower critical chance', pct: 1, v: 0.015 }, tCritDmg: { n: 'tower critical damage', pct: 1, v: 0.07 }, tProj: { n: 'tower extra projectile', v: 0.08, int: 1 }, tCost: { n: 'cheaper towers', pct: 1, v: 0.012 }, tXp: { n: 'tower experience', pct: 1, v: 0.05 }, tArea: { n: 'tower area', pct: 1, v: 0.04 },
+  burn: { n: 'burn damage', pct: 1, v: 0.08 }, poison: { n: 'poison damage', pct: 1, v: 0.08 }, chill: { n: 'chill strength', pct: 1, v: 0.05 }, shock: { n: 'lightning damage', pct: 1, v: 0.06 }, stun: { n: 'stun length', pct: 1, v: 0.06 }, slow: { n: 'slow strength', pct: 1, v: 0.04 }, boss: { n: 'damage to bosses', pct: 1, v: 0.07 }, exec: { n: 'finish off below', pct: 1, v: 0.006 },
+  skill: { n: 'skill recharge', pct: 1, v: 0.05 }, ult: { n: 'ultimate charge', pct: 1, v: 0.05 }, shake: { n: 'handshake power', pct: 1, v: 0.06 }, summon: { n: 'summon strength', pct: 1, v: 0.07 }, pet: { n: 'pet strength', pct: 1, v: 0.07 }, brick: { n: 'brick power', pct: 1, v: 0.07 }, draw: { n: 'extra block draw', v: 0.12, int: 1 }, critSq: { n: 'critical squares', v: 0.15, int: 1 }, stash: { n: 'stockpile life', pct: 1, v: 0.04 },
+};
+export const ELEMENTS = ['phys', 'fire', 'ice', 'shock', 'poison', 'void'];
+export const add = (a, b, k = 1) => { if (b) for (const s in b) a[s] = (a[s] || 0) + b[s] * k; return a; };
+export const sum = (...L) => L.reduce((a, b) => add(a, b), {});
+export function modText(s, v) { const S = STATS[s]; if (!S) return s; const n = S.pct ? `${v > 0 ? '+' : ''}${Math.round(v * 1000) / 10}%` : `${v > 0 ? '+' : ''}${S.int ? Math.round(v * 100) / 100 : Math.round(v * 10) / 10}`; return `${n} ${S.n}`; }

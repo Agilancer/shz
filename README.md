@@ -1,2 +1,31 @@
-# shz
-SECRET HANDSHAKE Z
+# SECRET HANDSHAKE Z
+
+A hero tower defense with mazing for one to four people on one screen or one network, in detailed pixel art. The dead want the stockpile. You have a deck of blocks, six towers, four guns, a pet and each other.
+
+**Play:** double-click `PLAY.bat` (Mac and Linux: `sh play.sh`). It needs [Node.js](https://nodejs.org) and nothing else; there is nothing to build and nothing to install.
+
+**Together on the couch:** plug in up to four controllers, any make, and press the first button on each. Keyboard, mouse, number pad and touch screens can join in the mix. See [Controls](docs/CONTROLS.md).
+
+![Maple Court](docs/visuals/map_suburb.png)
+
+- **Three places:** Skyline (rooftops and makeshift bridges), Maple Court (a suburb block where the stockpile moves from house to house) and the Velscour Galleria (a very large mall).
+- **Four classes:** Soldier, Engineer, Cyber Ninja, Sniper Assassin. Each has four guns, six towers of its own, its own bricks and a tree of a few hundred nodes.
+- **Blocks are cards.** Build a deck of 25, turn the pieces, lay them over each other, wall the dead into a long walk. Closing the way completely is not possible.
+- **Packs to rip,** in your own corner, while the others keep playing. Weapons, armour, capes, wings, pets, gems, enchantments, tower cards, brick cards.
+- **Herrington Hollow** between runs: a walkable town with a vendor for every bad habit.
+- **300 waves** on four difficulties, bosses on the way, UNLIMITED WAVES after that.
+- **The Secret Handshake.** Fill the meter, stand together, follow the moves.
+
+## Documents
+
+| | |
+|---|---|
+| [Game design](docs/GAME_DESIGN.md) | Every rule and why it is there |
+| [Style guide](docs/STYLE_GUIDE.md) | The look, "Bruised Neon", in depth |
+| [Art directives](docs/ART_DIRECTIVE.md) | How to paint something new so that it belongs |
+| [Visuals](docs/visuals/) | Line-ups of everything drawn |
+| [Controls](docs/CONTROLS.md) | Controllers, keyboard, touch, and what to do when a controller misbehaves |
+
+## For builders
+
+`node tests/run.mjs` runs every check. `node tools/bake.mjs <pack>` paints an atlas again from the code in `tools/art/`. All pictures and all sounds in this game are made by code in this repository.
