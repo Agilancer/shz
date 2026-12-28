@@ -71,5 +71,5 @@ Runs are saved at the start of each build phase and can be taken up again.
 | a map | a function in `src/data/maps.js`; `node tests/run.mjs sim` checks that every gate reaches the stockpile |
 | a skill node | `src/data/trees.js`; numbers go into `m`, rule changes into a flag that `sim/` reads |
 | a picture | a name nobody else uses. The loader refuses the same name twice (once, pools of blood were drawn as swimming pools) |
-| a sound | a recipe in `src/audio/audio.js` |
+| a sound | [SOUND.md](SOUND.md): the recording into the library, `node tools/sounds.mjs`, then `sfx('cue')` or a line in `hear()` |
 | a message | `src/net/sync.js`, and raise `VERSION` |

@@ -22,6 +22,7 @@ There is nothing to compile. Needed: [Node.js](https://nodejs.org) 22 or later, 
 | `node tools/names.mjs <outdir>` | names with a real keyboard: alone, two on one keyboard, changed later | 20 s |
 | `node tools/house.mjs <outdir>` | three devices with the real server | 1 min |
 | `node tools/phone.mjs <outdir>` | a phone, with real fingers | 1 min |
+| `node tools/ears.mjs` | every recording plays where it should, tunes change, loops have no seam, nothing clips | 40 s |
 | `node tools/balance.mjs fresh` | how far new heroes come (`clumsy`, `party`, `towers`, `career`: see the top of the file) | 1 min |
 
 The four browser tools need [Playwright](https://playwright.dev) with Chromium installed globally. The game itself never does.
@@ -42,6 +43,7 @@ In the browser console `SHZ` is the game: `SHZ.scene.world`, `SHZ.hold = true` s
 ```
 node tools/art/look.mjs tools/art/foes_dead.mjs out.png shambler,brute walk+atk 0,2,4 4     look at work in progress
 node tools/bake.mjs dead                                                                  bake one pack (all without a name)
+node tools/sounds.mjs "<library folder>"                                                      pack the sound library again (needs ffmpeg; docs/SOUND.md)
 ```
 
 Baking uses all cores and takes seconds to two minutes a pack. The sheets in `assets/` are not pictures to look at: red is the colour ramp, green the step, blue the depth.
