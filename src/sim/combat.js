@@ -12,7 +12,7 @@ export function hurt(w, f, dmg, o = {}) {
   if (f.armor) dmg *= 1 - f.armor; if (f.bubble > 0) { f.bubble -= dmg; f.hitT = 0.1; if (f.bubble <= 0) ev(w, 'bubble', f.x, f.y, f.r); return dmg; }
   if (pl?.flags.gambler) dmg *= w.R.f() * 2.6;
   f.hp -= dmg; f.hitT = 0.1; if (!o.quiet || dmg > f.max * 0.05) ev(w, 'dmg', f.id, Math.round(f.x), Math.round(f.y - f.r * 1.6), dmg, o.crit ? 1 : 0, o.el || '');
-  if (o.t) o.t.done = (o.t.done || 0) + dmg; else if (pl) pl.dealt += dmg;
+  if (o.t) { o.t.done = (o.t.done || 0) + dmg; const own = w.players[o.t.own]; if (own) own.dealt += dmg; } else if (pl) pl.dealt += dmg;
   if (o.knock && !f.heavy) { const a = o.x !== undefined ? Math.atan2(f.y - o.y, f.x - o.x) : 0, k = o.knock / (f.boss ? 30 : 1 + f.r / 14); f.kx += Math.cos(a) * k * 5; f.ky += Math.sin(a) * k * 5; }
   const exec = o.t ? (o.t.X?.exec || 0) + (o.t.S.exec || 0) : pl ? (pl.S.exec || 0) + (pl.flags.executioner ? 0.08 : 0) : 0; if (f.hp > 0 && exec && !f.boss && f.hp < f.max * exec) { f.hp = 0; ev(w, 'exec', f.x, f.y); }
   if (f.hp <= POP) kill(w, f, { ...o, over: -f.hp, dmg }); return dmg;

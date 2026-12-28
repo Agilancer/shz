@@ -6,6 +6,8 @@ A hero tower defense with mazing for one to four people on one screen or one net
 
 **Together on the couch:** plug in up to four controllers, any make, and press the first button on each. Keyboard, mouse, number pad and touch screens can join in the mix. See [Controls](docs/CONTROLS.md).
 
+**From other devices:** open the address on the title screen, or point a phone's camera at the square next to it. See [Several devices](docs/NETWORK.md).
+
 ![Maple Court](docs/visuals/map_suburb.png)
 
 - **Three places:** Skyline (rooftops and makeshift bridges), Maple Court (a suburb block where the stockpile moves from house to house) and the Velscour Galleria (a very large mall).
@@ -24,6 +26,7 @@ A hero tower defense with mazing for one to four people on one screen or one net
 | [Style guide](docs/STYLE_GUIDE.md) | The look, "Bruised Neon", in depth |
 | [Art directives](docs/ART_DIRECTIVE.md) | How to paint something new so that it belongs |
 | [Visuals](docs/visuals/) | Line-ups of everything drawn |
+| [Several devices](docs/NETWORK.md) | Joining from phones, tablets and other computers, and how it works |
 | [Controls](docs/CONTROLS.md) | Controllers, keyboard, touch, and what to do when a controller misbehaves |
 
 ## For builders

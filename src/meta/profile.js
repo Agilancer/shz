@@ -21,11 +21,13 @@ export const item = (P, u) => P.inv.find((i) => i.u === u) || null;
 export function fillDeck(P) { const inDeck = new Set(P.deck); for (const it of P.inv) { if (P.deck.length >= DECK) break; if (it.k === 'shape' && !inDeck.has(it.u)) { P.deck.push(it.u); inDeck.add(it.u); } } P.deck.length = Math.min(DECK, P.deck.length); }
 // ---- shelves: all the profiles on this device ----
 export const shelf = {
-  list: [], load() { try { this.list = JSON.parse(store.getItem(KEY) || '[]').map(mend); } catch { this.list = []; } return this.list; },
-  save() { try { store.setItem(KEY, JSON.stringify(this.list)); } catch { /* full or private: the vault still has it */ } this.onSave?.(); },
-  put(P) { const i = this.list.findIndex((q) => q.id === P.id); if (i < 0) this.list.push(P); else this.list[i] = P; this.save(); }, remove(id) { this.list = this.list.filter((q) => q.id !== id); this.save(); }, get(id) { return this.list.find((q) => q.id === id); },
+  list: [], sig: new Map(), mark(P) { const s = JSON.stringify({ ...P, at: 0 }), old = this.sig.get(P.id); this.sig.set(P.id, s); return old !== s; },
+  load() { try { this.list = JSON.parse(store.getItem(KEY) || '[]').map(mend); } catch { this.list = []; } for (const P of this.list) this.mark(P); return this.list; },
+  /** Whoever changed gets a new time stamp: of two copies the later one wins. */
+  save() { const L = this.list.filter((P) => this.mark(P)); for (const P of L) P.at = Date.now(); try { store.setItem(KEY, JSON.stringify(this.list)); } catch { /* full or private: the vault still has it */ } if (L.length) this.onSave?.(L); },
+  put(P) { const i = this.list.findIndex((q) => q.id === P.id); if (i < 0) this.list.push(P); else this.list[i] = P; this.save(); }, remove(id) { this.list = this.list.filter((q) => q.id !== id); this.sig.delete(id); this.onGone?.(id); this.save(); }, get(id) { return this.list.find((q) => q.id === id); },
   /** The newer of two copies of one person wins. */
-  merge(L) { for (const Q of L) { const P = this.get(Q.id); if (!P) this.list.push(mend(Q)); else if ((Q.at || 0) > (P.at || 0)) Object.assign(P, mend(Q)); } this.save(); },
+  merge(L) { for (const Q of L) { const P = this.get(Q.id); const N = !P ? mend(Q) : (Q.at || 0) > (P.at || 0) ? Object.assign(P, mend(Q)) : null; if (!P) this.list.push(N); if (N) this.mark(N); } this.save(); },
 };
 export const exportText = (P) => 'SHZ1:' + btoa(unescape(encodeURIComponent(JSON.stringify(P)))), importText = (t) => { try { return mend(JSON.parse(decodeURIComponent(escape(atob(t.trim().replace(/^SHZ1:/, '')))))); } catch { return null; } };
 // ---- what it all adds up to ----
