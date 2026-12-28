@@ -169,8 +169,9 @@ Bought from people in town with **Hollow Bucks**; also from bosses, levels, ques
 
 ## 8. Growth
 
-- **Player level** → skill points for the class tree (about 180 nodes in eight branches with keystones that change the rules, shape nodes and shape bans).
-- **Tower levels** → points for that tower's own tree (about 30 nodes).
+- **Names.** Everybody says what they are called before anything else, and may change it later from the pause menu.
+- **Player level** → skill points for the class tree (about 200 nodes in eight branches with keystones that change the rules, shape nodes and shape bans).
+- **Tower levels** → points for that tower's own tree (31 nodes).
 - **Weapons, armour and pets** by combining and money. **Bond level** between two players. **Collection album** with rewards. **Quests** each day.
 
 ## 9. Maps

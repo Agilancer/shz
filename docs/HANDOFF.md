@@ -1,0 +1,59 @@
+# Handoff
+
+For whoever takes this up next, a person or Claude. Ten minutes of reading, then you can change things.
+
+## Where it stands
+
+The game is complete from the first press to wave 300 and beyond:
+
+- three places, the town of Herrington Hollow, four classes with 16 guns, 24 towers and their trees, 12 pets, 17 kinds of dead and soldiers, 8 bosses, packs, cards, sockets, transmog, quests and bonds
+- one to four people on one screen in any mix of controllers, keyboard halves and touch, and more devices in the same house through `server.js`
+- everybody has a name they chose, a save of their own, and a second copy of it on the host's computer
+- all pictures and sounds are made by code in this repository; nothing is bought, borrowed or downloaded
+
+## Start here
+
+1. Play it: `PLAY.bat`, or `node server.js --open`.
+2. [CLAUDE.md](../CLAUDE.md): the rules of the house. Short, and they matter.
+3. [ARCHITECTURE.md](ARCHITECTURE.md): what is where, and the one rule (`src/sim/` knows nothing of the screen).
+4. [BUILD_GUIDE.md](BUILD_GUIDE.md): checking, photographing, painting.
+5. Then the guide for what you want to change: [GAME_DESIGN.md](GAME_DESIGN.md), [STYLE_GUIDE.md](STYLE_GUIDE.md) and [ART_DIRECTIVE.md](ART_DIRECTIVE.md), [STORY.md](STORY.md), [CONTROLS.md](CONTROLS.md), [NETWORK.md](NETWORK.md). What two critics said, and what came of it: [CRITICS.md](CRITICS.md).
+
+## What the owner decided
+
+These came from the people the game is for. Do not undo them without asking.
+
+- Block shapes are **cards from a deck of 25** that people build themselves. When all are drawn, the deck is shuffled and starts again. Pieces turn before they are laid.
+- A piece may be laid **over** blocks that are there. Towers on them stay as they are.
+- People **hop** onto and off blocks and **walk through** towers, which go see-through when somebody is behind them.
+- The dead can never be shut out, and never hurt a block or a tower.
+- Guns shoot by themselves at the nearest enemy. The first gun never runs dry.
+- Opening packs happens in one's own corner while the others play on.
+- Mr. Velscour is a **man in a business suit**. The V is horned, its left blade lit, never mirrored.
+- Lots of blood and gibs, cartoonish, with a switch to turn it down.
+- People **type their own names**.
+- Art is far more detailed than the usual pixel game, and original. The reference pictures are not in this repository and are never copied.
+- No critic gets more than three rounds.
+- Any wave can be picked to start from, *for now*.
+
+## Not tried yet
+
+Said plainly, so that nobody takes it for tested:
+
+- **Real controllers.** All four seats, teaching an unknown one, losing and swapping were played by made-up gamepads in a real browser.
+- **Really separate devices.** Host and guests were separate browsers on one computer, talking through the real server.
+- Firefox and Safari. Everything was made and checked in Chromium.
+- Waves 200 to 300 by hand. Bots with grown profiles reach about 150 to 185 in four to seven hours of play; beyond that is meant for long careers.
+
+## Things worth knowing
+
+- `S.skip()` runs the world without drawing it, so sparks and gibs are missing from photographs taken that way. Use `for (…) S.tick(1/60)`.
+- Two pictures with the same name in two packs used to replace each other silently. The loader now complains, and a test looks for it.
+- Nothing may stand on a line behind a `//` comment. It has happened, and it hides code.
+- A page that listens to the whole keyboard (`input.typing`) must renew `at` every frame. If it stops being drawn, the keys go back to walking by themselves.
+- Numbers that feel right are in `docs/GAME_DESIGN.md` under *Difficulty*. After a change to them, run `node tools/balance.mjs`.
+
+## Ideas for later
+
+Not promised, not started: a fourth place, picking up a run on another device, trading cards between two saves, a photo mode, more tunes, a page on the web
+(GitHub Pages would do for one screen; several devices need `server.js`).

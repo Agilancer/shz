@@ -27,6 +27,9 @@ Every sprite is painted by code. There are no hand-imported images anywhere in t
 - **A thin bounce** on the lower right edge, one step up. That is the city's neon.
 - **Contact shadow** (AO) wherever two forms meet, and cast shadow from big forms onto small ones.
 - Muzzle flashes, fires, lasers and lamps are light too, but the game adds them at run time (additive glows), never the sprite.
+- **Light in the world falls in clean, hard rings**, 13 of them, without a dither weave: a weave would lie over every face. Lamps of the place bloom a little.
+  People, towers and shots light the ground but never bloom, or four friends standing together would turn white. One gun has one muzzle light.
+- **Being hit** shows as a warm one-pixel rim and a slight lift for three frames, never as a white hole, and neighbours do not flash in the same frame.
 
 ## 3. Colour
 
@@ -82,6 +85,9 @@ Value plan for any screen: **ground dark to middle, enemies middle, heroes and p
 
 Lots, and cartoonish. A kill bursts into pieces that came from *that* zombie (its skin, its shirt), thrown away from the shot, bouncing once or twice and staying on the floor.
 Blood pools are three flat steps with a hard edge and stay for the whole wave. Ghosts burst into ice, machines into sparks and cogs. Settings can turn it down.
+Flying pieces drip most at the start and then run dry; where blood lands it is a **smear along its way**, thick first and thin at the end, never a row of dots.
+Shots land on the chest. Damage numbers stand over the head and add up in a crowd.
+The dead keep their hair: eight dusty colours, dealt out by number, on the head that flies off too.
 
 ## 9. Velscour
 
