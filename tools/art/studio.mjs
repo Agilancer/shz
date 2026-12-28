@@ -3,6 +3,7 @@
 //   views  default ['f', 'b']: seen from the front three-quarter and from behind; left is the mirror of right.   dirs: n turns it through a full circle instead (view '0' faces right, then clockwise as seen on screen)
 //   flat   true: paint gets a flat picture (flat.mjs) instead of the clay modeller, and views default to ['f']
 //   a      { clip, i, n, t: i / n, ph: that in radians, view, back, dir, v: variant }
+import { FLIP } from '../../src/art/vmark.js';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import os from 'node:os';
 import { clay } from './clay.mjs';
@@ -10,7 +11,10 @@ import { Flat } from './flat.mjs';
 export const VIEWS = { f: 50, b: -48, s: 0 };
 export const LOOK = { $skin: 'rot', $hair: 'hairInk', $a: 'denim', $b: 'olive', $eye: 'fire', $c: 'crimson', $d: 'tan', $glow: 'cyan' };
 export const viewsOf = (D) => D.dirs ? Array.from({ length: D.dirs }, (_, i) => String(i)) : D.views || (D.flat ? ['f'] : ['f', 'b']);
-export function render(D, j) {
+/** Views 'l' and 'm' are front and back again for the game to flip: the same figure with its marks written backwards (see vmark.js). */
+const TURNED = { l: 'f', m: 'b' };
+export function render(D, j) { FLIP.on = !!TURNED[j.view]; try { return paint(D, FLIP.on ? { ...j, view: TURNED[j.view] } : j); } finally { FLIP.on = false; } }
+function paint(D, j) {
   const n = D.clips[j.clip] || 1, dir = D.dirs ? +j.view : 0, a = { clip: j.clip, i: j.i, n, t: j.i / n, ph: (j.i / n) * Math.PI * 2, view: j.view, back: j.view === 'b', dir, v: j.v || 0 }; if (D.flat) { const p = new Flat(D.w, D.h, D.ox ?? 0, D.oy ?? 0); D.paint(p, a); return p; }
   const c = clay({ w: D.w, h: D.h, ox: D.ox, oy: D.oy, k: D.k, yaw: D.dirs ? (dir / D.dirs) * 360 : D.yaw?.[j.view] ?? VIEWS[j.view], pitch: D.pitch ?? 16, ss: D.ss, gap: D.gap, ink: D.ink }); D.paint(c, a); return c.render();
 }

@@ -40,7 +40,7 @@ export class Pilot {
   /** Does the cursor belong to a pointer (mouse, finger) or is it pushed around tile by tile? */
   get free() { return (this.mouse && input.pointer.on) || this.isTouch; }
   say(s, c = '#ffffff') { if (this.toast[0]?.s === s) { this.toast[0].t = 0; return; } this.toast.unshift({ s, c, t: 0 }); this.toast.length = Math.min(4, this.toast.length); }
-  set(m, w) { if (this.mode === m) m = 'play'; this.mode = m; const p = this.p(w); if (m === 'block' || m === 'tower') { this.cx = clamp(Math.floor((p.x + Math.cos(p.aim) * 50) / TILE), 0, w.map.w - 1); this.cy = clamp(Math.floor((p.y + Math.sin(p.aim) * 50) / TILE), 0, w.map.h - 1); } sfx(m === 'play' ? 'back' : 'ok', { v: 0.5 }); }
+  set(m, w) { if (this.mode === m) m = 'play'; this.mode = m; const p = this.p(w); if (m === 'block' || m === 'tower') { this.cx = clamp(Math.floor((p.x + Math.cos(p.aim) * 50) / TILE), 0, w.map.w - 1); this.cy = clamp(Math.floor((p.y + Math.sin(p.aim) * 50) / TILE), 0, w.map.h - 1); if (m === 'block' && !this.P.taught?.block) this.onWay(w); } sfx(m === 'play' ? 'back' : 'ok', { v: 0.5 }); }
   act(w, c) { const r = w.act(this.i, c); if (r && !r.ok && r.why && !w.remote) this.say(r.why, '#ff9a8a'); return r; }
   /** The world position this person's half of the camera wants to see. */
   eye(w) { const p = this.p(w); if (!p) return null; if ((this.mode === 'block' || this.mode === 'tower') && !this.free) return { x: this.cx * TILE + 16, y: this.cy * TILE + 16 }; return p; }
@@ -76,7 +76,16 @@ export class Pilot {
   stat(w, t) { if (t.dirty || !t.S) tune(w, t); return { range: t.range ?? t.S?.range ?? TOWERS[t.k].range, dmg: t.dmg ?? 0, rate: t.rate ?? 0 }; }
   // ---- their corner of the screen. R: { x, y, w, h } of this person's share; fx, fy: which side it leans on ----
   /** Open a page (a Book, a Shop) in this person's part of the screen. */
-  open(page, tab) { this.page = page || (this.book ??= new Book(this)); if (!page && tab) this.book.tab = tab; this.page.shut = false; this.mode = 'bag'; this.im.focus = null; }
+  /** The first piece somebody ever lays starts on a dotted line that is drawn (the gates of the coming wave), about seven steps from the stockpile and where it fits. */
+  onWay(w) {
+    const G = w.grid, card = this.p(w).deck?.hand[0], plan = w.phase === 'build' ? w.next : w.plan, from = [this.cx, this.cy]; let best = null, bd = 1e9; if (!card) return;
+    for (const n of plan?.spawns || []) {
+      const s = w.map.spawns[n], way = G.path(G.i(s.x, s.y)), L = way.length - 8, order = way.map((q, i) => [q, i > L ? (i - L) * 4 : L - i]).sort((a, b) => a[1] - b[1]).slice(0, 24); // rather a little further out than right at the stockpile
+      for (const [q] of order) { this.cx = q % G.w; this.cy = (q / G.w) | 0; if (!w.test(card.s, this.rot, ...this.at0(card)).ok) continue; const d = Math.hypot(this.cx - from[0], this.cy - from[1]); if (d < bd) { bd = d; best = [this.cx, this.cy]; } break; }
+    }
+    [this.cx, this.cy] = best || from;
+  }
+  open(page, tab) { this.page = page || (this.book ??= new Book(this)); if (!page && tab) this.book.tab = tab; this.page.shut = false; this.mode = 'bag'; this.im.focus = null; this.im.want = tab === 'supplies' ? 'u.repair' : null; }   // a hint that says Mend it opens on just that
   showPage(g, w, R) { this.page ||= this.book ??= new Book(this); this.page.draw(R, w, this.fdt || 1 / 60); this.im.end(); if (this.page.shut) this.shutPage(w); }
   /** Closing the book puts new gear and skills on at once. */
   shutPage(w) { const B = this.page?.book || this.page; this.mode = 'play'; this.im.focus = null; if (B?.dirty) { B.dirty = false; this.act(w, { c: 'respec', spec: specOf(this.P) }); } this.page = null; }
@@ -89,7 +98,7 @@ export class Pilot {
   draw(g, w, st, R, sc, L) {
     const p = this.p(w); if (!p) return; const col = PLAYER_COLORS[p.col ?? p.i], right = L.right, top = L.top, C = CLASSES[p.cls], T = this.isTouch, P = input.pointer; this.leanTop = L.top; this.over = false; this.onButton = false; this.im.begin(g, sc, this.mouse || T); if (this.mode === 'bag') return this.showPage(g, w, R); if (w.isTown) return this.inTown(g, w, st, R, sc, L); const W = 232, H = 74, x = right ? R.x + R.w - W - 6 : R.x + 6, y = top ? R.y + 6 : R.y + R.h - H - 6 - (T ? 0 : 0);
     if (T) return this.drawTouch(g, w, st, R, sc);
-    panel(g, 'pn_dark', x, y, W, H); this.block(x, y, W, H, sc); this.face(g, p, x + 4, y + 4, col); const bx = x + 50; text(g, p.name.slice(0, 11), bx, y + 5, { color: col }); const V = this.level(p); text(g, 'Lv ' + V.lv, x + W - 6, y + 5, { align: 1, color: '#ffd84c' }); const hx = bx + textW(p.name.slice(0, 11)) + 8; icon(g, 'im_hp', hx + 3, y + 8); text(g, `${Math.ceil(p.hp)}`, hx + 11, y + 5, { color: p.hp < p.max * 0.3 ? '#ff7a6a' : '#b8f0b8' }); bar(g, bx, y + 16, W - 56, 7, p.hp / p.max, p.hp < p.max * 0.3 ? '#ff4a4a' : '#6fe07a'); g.fillStyle = '#0d0718'; g.fillRect(bx, y + 24, W - 56, 4); g.fillStyle = '#3a2a50'; g.fillRect(bx + 1, y + 25, W - 58, 2); g.fillStyle = '#ffd84c'; g.fillRect(bx + 1, y + 25, Math.round((W - 58) * V.k), 2); this.pack(g, p, bx, y + 30); let gx = x + 4; const gy = y + H - 28; for (let i = 0; i < 4; i++) { this.gun(g, p, i, gx, gy, 56); gx += 56; }
+    panel(g, 'pn_dark', x, y, W, H); this.block(x, y, W, H, sc); this.face(g, p, x + 4, y + 4, col); const bx = x + 50; text(g, p.name.slice(0, 12), bx, y + 5, { color: col }); const V = this.level(p); text(g, 'Lv ' + V.lv, x + W - 6, y + 5, { align: 1, color: '#ffd84c' }); const hx = bx + textW(p.name.slice(0, 11)) + 8; icon(g, 'im_hp', hx + 3, y + 8); text(g, `${Math.ceil(p.hp)}`, hx + 11, y + 5, { color: p.hp < p.max * 0.3 ? '#ff7a6a' : '#b8f0b8' }); bar(g, bx, y + 16, W - 56, 7, p.hp / p.max, p.hp < p.max * 0.3 ? '#ff4a4a' : '#6fe07a'); g.fillStyle = '#0d0718'; g.fillRect(bx, y + 24, W - 56, 4); g.fillStyle = '#3a2a50'; g.fillRect(bx + 1, y + 25, W - 58, 2); g.fillStyle = '#ffd84c'; g.fillRect(bx + 1, y + 25, Math.round((W - 58) * V.k), 2); this.pack(g, p, bx, y + 30); let gx = x + 4; const gy = y + H - 28; for (let i = 0; i < 4; i++) { this.gun(g, p, i, gx, gy, 56); gx += 56; }
     // block window, next up, held card: a column of its own beside the corner
     const bw = 58, bxx = right ? x - bw - 40 - 6 : x + W + 4, by = top ? y : y + H - bw; this.cards(g, p, bxx, by, bw, sc, right); if (top) this.ability(g, p, right ? bxx + 38 : bxx, by + bw + 13, right); else this.ability(g, p, right ? bxx - 66 : bxx + bw + 44, y + H - 28, right);
     let hy = top ? y + H + 5 : y - 12; const say = (s, c) => { text(g, s, right ? x + W - 2 : x + 2, hy, { align: right ? 1 : 0, color: c, outline: '#170c28' }); hy += top ? 11 : -11; }; for (const q of this.toast) say(q.s, q.t > 2.2 ? '#8a7aa8' : q.c); if (this.mode === 'tower') this.towerBar(g, w, p, R, L, x, y, W, H, sc); else if (this.mode === 'block') this.hints(g, R, L, [['ok', 'Place'], ['rot', 'Turn'], ['hold', 'Swap'], ['sell', 'Lift'], ['back', 'Done']], x, y, W, H); 

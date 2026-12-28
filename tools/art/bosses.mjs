@@ -1,6 +1,7 @@
 // THE EIGHT. Bosses are modelled at true size with everything a small foe has no room for: teeth one by one, keys one by one, stitches, rings, medals.
 // Each kind: { w, h, ox, oy, k, clips: { walk: 8, atk: 8 (the blow lands on 4), cast: 8 }, info: { name, mz, cz }, paint(c, a) }.
 // info.mz: where the blow or the muzzle is on atk 4; info.cz: where the special comes from on cast 4. Screen px from the anchor, for each view.
+import { FLIP } from '../../src/art/vmark.js';
 import { V, at, frame, child, turn, along, joints, gait, torso, arm, sleeve, hand, leg, foot, HP, locks, folds, stain, all, blotch, BUILD, guts, noise, hash, lerp, clamp, dirIn, TAU, smooth } from './kit.mjs';
 import { mmul, I3, ik } from './clay.mjs';
 import { loc, plate, block, tin, bubble, IRON, NOIR, PAINT, gore, badge, coat, mz, minigun, FACE } from './foes_velscour.mjs';
@@ -109,7 +110,7 @@ function landlord(c, a) {
   { const g0 = J.r.hd, T = (u) => V.add(g0, V.mul(pd, u)), lo = w || Q ? -20 : -9, hi = w || Q ? 53 : 45, bu = hi - 9, n = V.norm(V.sub(E, V.mul(pd, V.dot(E, pd)))), ax = V.cross(pd, n), ac = ax, BF = { o: V.add(T(bu), V.mul(n, 1.6)), m: [ac, pd, V.cross(ac, pd)] }; // ac runs along the lettering
    
     c.body('wood', [c.bar(T(lo), T(hi + 2), 1.5, 1.7)], { st: 'cloth', d: 0, tone: (p) => { const u = V.dot(V.sub(p, g0), pd); return u < lo + 3.4 ? { r: 'blood', d: 0 } : noise(p[0] * 0.9, u * 0.14, p[2] * 0.9) > 0.62 ? -1 : 0; } }); const Wd = 14.6, Hd = 7.6, chip = (p) => { const l = loc(BF, p); return Math.abs(l[0]) > Wd - 2.2 * noise(l[1] * 0.5, 3) - 0.1 || (Math.abs(l[1]) > Hd - 1.4 * noise(l[0] * 0.4, 8)) || (l[0] > 9 && l[1] > 3.4 + noise(l[0], 2) * 2); }; c.body('cream', [c.box(BF.o, [Wd, Hd, 0.9], 0.3, BF.m)], { st: 'cloth', d: 0, mask: chip, tone: all((p) => { const l = loc(BF, p); return Math.abs(l[1]) > Hd - 2 && Math.abs(l[1]) < Hd - 1.1 ? { r: 'red', s: 3 } : Math.abs(l[0] * 0.7 + l[1] - 3) < 0.24 ? -2 : 0; }, gore(at(BF, [-12.4, -6.4, 0]), 4.6, 6), gore(at(BF, [13, 5, 0]), 3.4, 2)) });
-    const txt = word('EVICTED'), tw = txt[0].length, px = 1 / c.K, straight = Math.abs(c.toS(pd)[0]) < 0.12 * c.K; if (straight) { const L2 = []; txt.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') L2.push([x - (tw >> 1), y - 3, 'red', y > 4 ? 1 : 2]); })); c.dots(V.add(BF.o, V.mul(n, 1)), L2, 4); } else { const B2 = c.B.at(-1), t0 = B2.tone; B2.tone = (p, q) => { const l = loc(BF, p), x = Math.floor(l[0] / px + tw / 2), y = Math.floor(-l[1] / px + 3.5); return txt[y]?.[x] === '#' ? { r: 'red', s: 2 } : t0(p, q); }; } for (const q of [-1, 1]) c.dots(at(BF, [q * 1.2, q * 5.4, 1]), [[0, 0, 'steel', 5], [0, 1, 'steel', 1]], 3); if (hit) spots(c, a, 'landlord', T(bu)); }
+    const txt = word('EVICTED'), tw = txt[0].length, px = 1 / c.K, straight = Math.abs(c.toS(pd)[0]) < 0.12 * c.K; if (straight) { const L2 = []; txt.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') L2.push([(FLIP.on ? tw - 1 - x : x) - (tw >> 1), y - 3, 'red', y > 4 ? 1 : 2]); })); c.dots(V.add(BF.o, V.mul(n, 1)), L2, 4); } else { const B2 = c.B.at(-1), t0 = B2.tone; B2.tone = (p, q) => { const l = loc(BF, p), x = Math.floor(l[0] / px + tw / 2), y = Math.floor(-l[1] / px + 3.5); return txt[y]?.[FLIP.on ? tw - 1 - x : x] === '#' ? { r: 'red', s: 2 } : t0(p, q); }; } for (const q of [-1, 1]) c.dots(at(BF, [q * 1.2, q * 5.4, 1]), [[0, 0, 'steel', 5], [0, 1, 'steel', 1]], 3); if (hit) spots(c, a, 'landlord', T(bu)); }
 }
 
 // ---- COLONEL CROSS
@@ -315,7 +316,8 @@ const AT = {
   vtitan: { mz: { f: [59, -28], b: [24, -51] }, cz: { f: [11, -91], b: [74, -102] } },
   velscour: { mz: { f: [53, -58], b: [39, -82] }, cz: { f: [6, -93], b: [6, -97] } },
 };
-const kind = (paint, w, h, ox, oy, k, name, look = {}, o = {}) => ({ w, h, ox, oy, k, clips: CLIPS, paint, look, info: { name, ...AT[paint.name] }, ...o });
+const MARKED = new Set(['landlord', 'colonel', 'vtitan', 'velscour', 'manager']);
+const kind = (paint, w, h, ox, oy, k, name, look = {}, o = {}) => ({ w, h, ox, oy, k, clips: CLIPS, paint, look, views: MARKED.has(paint.name) ? ['f', 'b', 'l', 'm'] : ['f', 'b'], info: { name, ...AT[paint.name] }, ...o });
 export default {
   landlord: kind(landlord, 280, 230, 130, 205, 1.85, 'The Landlord', { $skin: 'rotOlive', $a: 'plum', $b: 'char', $c: 'char' }),
   hoa: kind(hoa, 220, 220, 104, 198, 1.76, 'Karen of the HOA', { $skin: 'rotPale', $a: 'hairPink', $b: 'plum' }),
