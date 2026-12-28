@@ -58,10 +58,10 @@ export class Seat {
   /** Say or change a name. first: before anything else, so going back leaves the making of somebody new. */
   rename(first) {
     const d = this.d, out = () => { this.st = 'make'; this.im.focus = first ? 'ok' : 'name'; }; this.st = 'spell'; this.im.focus = 'fin';
-    this.sp = new Speller(this.dev, d.name, { own: d.named, free: () => this.alone(), done: (n) => { if (n !== d.name) d.named = 1; d.name = n; sfx('ok'); out(); }, back: () => { if (!first) out(); else if (shelf.list.length || this.o.vault?.()?.length) { this.st = 'pick'; this.im.focus = null; } else this.gone = true; } });
+    this.sp = new Speller(this.dev, d.name, { own: d.named, free: () => this.alone(), done: (n) => { d.named = 1; d.name = n; sfx('ok'); out(); }, back: () => { if (!first) out(); else if (shelf.list.length || this.o.vault?.()?.length) { this.st = 'pick'; this.im.focus = null; } else this.gone = true; } });
   }
-  /** Two people on one keyboard cannot both type: the letters are free only while the other half has nothing to do. */
-  alone() { const o = this.dev === input.kb1 ? input.kb2 : input.kb1; return !o.taken || this.o.seats?.().find((s) => s.dev === o)?.st === 'in'; }
+  /** The first person may always type: arrows and number pad still belong to the second. The second may when the first has nothing to do. */
+  alone() { if (this.dev === input.kb1) return true; const o = input.kb1; return !o.taken || this.o.seats?.().find((s) => s.dev === o)?.st === 'in'; }
   spell(g, x, y, w, h, col) { this.sp.draw(g, this.im, x, y, w, h, col); }
   in(g, x, y, w, h, col) { const P = this.P; heroAt(g, M_look(P), x + w / 2, y + Math.min(h - 70, 128), 2, this.T, ((this.T / 2) | 0) % 2 ? 'cheer' : 'idle'); text(g, P.name, x + w / 2, y + h - 62, { align: 0.5, scale: 2, color: col }); text(g, `Level ${P.classes[P.cls].lv} ${CLASSES[P.cls].n}`, x + w / 2, y + h - 40, { align: 0.5, color: '#c8b8e8' }); if (this.wait > 0) { this.wait -= 1 / 60; text(g, 'Waiting for the others', x + w / 2, y + 2, { align: 0.5, color: '#ffd84c' }); } if (this.im.button('go', this.o.go(), x + 6, y + h - 25, w - 12, 23, { on: 1 })) this.go = true; }
 }

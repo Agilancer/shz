@@ -7,7 +7,7 @@ import { sfx } from '../audio/audio.js';
 export const LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', ' ', '-', '\'', '!', ...'0123456789'];
 export class Speller {
   /** o.done(name), o.back(): nothing changes, o.free(): may this person have the whole keyboard?, o.own: the name was chosen by them, not suggested by us */
-  constructor(dev, name, o) { this.dev = dev; this.v = name || ''; this.o = o; this.whole = !!this.v; this.T = 0; this.bad = 0; this.feed = { at: 0, key: (c) => this.add(c), rub: () => this.rub(), done: () => this.done(), back: () => this.away() }; }
+  constructor(dev, name, o) { this.dev = dev; this.v = name || ''; this.o = o; this.whole = !!this.v; this.T = 0; this.bad = 0; this.feed = { at: 0, dev, key: (c) => this.add(c), rub: () => this.rub(), done: () => this.done(), back: () => this.away() }; }
   hush() { if (input.typing === this.feed) input.typing = null; } away() { this.hush(); this.o.back(); }
   /** The name that was there stands as if marked: the first letter replaces it. */
   add(c) { if (this.whole) { this.v = ''; this.whole = false; } if (this.v.length >= NAME_MAX || (c === ' ' && !this.v)) { sfx('no', { v: 0.5 }); return; } this.v += c; this.bad = 0; sfx('nav', { v: 0.5 }); }

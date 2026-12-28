@@ -268,7 +268,7 @@ function stitcher(c, a) {
   { const T = (R, u, r0, h, o) => tin(c, R, G, [u, 0, 0], r0, h, o), pl = w ? 0.35 : A < 0 ? 0 : i === 3 ? 0.55 : 0.9, back = -10.5 + pl * 6; T('toxic', 3, 3.3, 6.4, { st: 'gloss', d: 0, tone: ([u, r, t]) => (u < -6.4 + pl * 7 ? { r: 'glass', d: 1 } : Math.abs((u + 30) % 2.4 - 1.2) < 0.36 && Math.abs(t) > 1.5 ? { r: 'vIron', s: 2 } : noise(u * 0.9, r, t * 2) > 0.78 ? 1 : 0) }); T('vSteel', -3.6, 3.9, 0.7, { d: 0 }); T('vSteel', 9.7, 3.7, 0.9, { d: 0 }); T('vIron', 11.4, 2, 1.2, { d: 2 }); c.body('vSteel', [c.bar(at(G, [12, 0, 0]), at(G, [23, 0, 0]), 0.85, 0.3)], { st: 'metal', d: 1 }); c.body('vIron', [c.bar(at(G, [-4, 0, 0]), at(G, [back, 0, 0]), 0.95)], { st: IRON, d: 1 }); T('vRed', back, 2.7, 0.8, { d: 1 }); c.body('vSteel', [c.bar(at(G, [-3.6, 0, -5]), at(G, [-3.6, 0, 5]), 0.8)], { st: 'metal' }); c.dots(at(G, [23.6, 0, 0]), A > 0 ? [[0, 0, 'toxic', 6], [1, 1, 'toxic', 5], [2, 0, 'toxic', 6], [3, 2, 'toxic', 4], [2, 3, 'toxic', 5]] : [[0, 0, 'toxic', 6], [0, 1, 'toxic', 5]], 4, { free: true }); spot(c, a, 'stitcher', at(G, [23, 0, 0])); }
 }
 
-const kind = (paint, w, h, ox, oy, k, o = {}) => ({ w, h, ox, oy, k, clips: CLIPS, paint, ...o });
+const kind = (paint, w, h, ox, oy, k, o = {}) => ({ w, h, ox, oy, k, clips: CLIPS, paint, views: ['f', 'b', 'l', 'm'], ...o });
 export default {
   riot: kind(riot, 108, 92, 46, 80, 1.06, { look: { $skin: 'rotGrey', $eye: 'fire' }, info: { mz: { f: [30, -18], b: [11, -31] } } }),
   trooper: kind(trooper, 100, 92, 46, 80, 1.05, { info: { mz: { f: [13, -32], b: [22, -37] } } }),

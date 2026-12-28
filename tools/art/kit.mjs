@@ -1,12 +1,12 @@
 // Shared pieces for the figure painters: eyes, teeth, wounds, guts, skirts, capes, the V, guns in hand.
 import { clay, V, at, frame, child, turn, along, clamp, lerp, smooth, noise, hash, rad, dirIn, TAU } from './clay.mjs';
 import * as H from './human.mjs';
-import { vGrid } from '../../src/art/vmark.js';
+import { vGrid, FLIP } from '../../src/art/vmark.js';
 export * from './human.mjs';
 export { clay, smooth, dirIn, TAU };
 const { HP } = H;
 /** The horned V as hand-set pixels: lit left blade, shaded right. */
-export const vdots = (size, ramp = 'vSteel') => { const g = vGrid(size), m = { h: 5, '#': 4, '+': 6, '-': 3, '=': 2, k: 4 }, w = g[0].length, out = []; g.forEach((r, j) => [...r].forEach((ch, i) => { if (m[ch] !== undefined) out.push([i - (w >> 1), j - (g.length >> 1), ramp, m[ch]]); })); return out; };
+export const vdots = (size, ramp = 'vSteel') => { const g = vGrid(size), m = { h: 5, '#': 4, '+': 6, '-': 3, '=': 2, k: 4 }, w = g[0].length, out = []; g.forEach((r, j) => [...r].forEach((ch, i) => { if (m[ch] !== undefined) out.push([FLIP.on ? w - 1 - i - (w >> 1) : i - (w >> 1), j - (g.length >> 1), ramp, m[ch]]); })); return out; };
 /** Lamp eyes: a hot core, a lit rim and a dark socket. */
 export function eyes(c, J, ramp = 'fire', o = {}) {
   const f = o.f ?? 0.93, u = o.u ?? 0.04, q = o.q ?? 0.38, big = o.big ?? 1, D = 'ink';

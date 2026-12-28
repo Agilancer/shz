@@ -12,6 +12,8 @@ const H = {
   31: ['.h.............', 'h..............', 'hh.............', 'hh.............', 'hhh............', '.hhh...........', '.hhhh....+++...', '..hhhhh++++....', '...hhhh+++.....', '....####+++....', '.....###++.....', '......##+++....', '....#.###++....', '....#####+++...', '......###+++...', '.......###++...', '.......###+++..', '.....#..##+++..', '.....##.###++..', '......#####+++.', '.........##+++.', '.........###++.', '..........#+++.', '..........##+++', '..........###++', '...........##++', '.......#...##++', '.......#####+++', '.........####++', '..........###+#', '...........##+#', '............#+#', '............#+#', '.............##', '.............##', '..............#', '..............#', '..............#', '..............#'],
 };
 const SIZES = [5, 7, 11, 15, 23, 31];
+/** While a figure is baked that the game will flip, marks and letters are written backwards, so that they come out right. */
+export const FLIP = { on: false };
 export function vGrid(size) { const s = SIZES.filter((v) => v <= size).pop() || 5, half = H[s], n = half[0].length - 1; return half.map((r) => { const l = [...r.slice(0, n)]; return l.join('') + r[n] + l.reverse().map((c) => (c === '+' ? '-' : c === 'h' ? 'k' : c === '#' ? '=' : c)).join(''); }); }
 /** Paint the V with its top at y, centred on cx. R: a ramp of four or more (steel unless told). */
 export function vMark(img, cx, y, size, R = P.vSteel, shadow = null) {

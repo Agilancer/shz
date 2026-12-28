@@ -24,6 +24,19 @@ Both were played by Claude, each on its own, with nothing but the repository and
 
 Told to leave alone: laying blocks, corners of one's own, dropping in, the packs.
 
+### Round two: APPROVE
+
+Nine of twelve solved, three partly. No blockers. What was left:
+
+| What was left | What was done |
+|---|---|
+| The dotted line a newcomer should block often lies behind a panel | The first piece somebody ever lays starts on the line, seven steps from the stockpile |
+| "Mend it" opened on "Train your guns" and spent the money there | It opens on mending |
+| The second person could not sit down while the first was typing a name | The arrows and the number pad belong to the second person at all times |
+| A name somebody had accepted could be swapped by "Surprise me" | An accepted name stays |
+| Names of twelve letters were cut in the corner | They fit |
+| With four people, gate signs can lie over the kitchen | Left as it is |
+
 ## Critic two: the pictures
 
 ### Round one: REVISE
@@ -44,3 +57,15 @@ Told to leave alone: laying blocks, corners of one's own, dropping in, the packs
 | Far windows broke into stripes | They are averaged with distance and fade into the dark |
 
 Told to leave alone: the figures and bosses, packs, cards, the logo, gibs that belong to their owner.
+
+### Round two: APPROVE
+
+Ten of twelve solved, two half. No blockers. What was left:
+
+| What was left | What was done |
+|---|---|
+| Damage numbers still stood at the waist | They stand over the head, also for the last hit |
+| The big circles at the ends of the skill tree covered the branch names | The names stand clear of the circles |
+| The Landlord's sign read backwards when he walked left, and so did every V | Marked figures are baked for both directions, see the art directive |
+
+Both critics approved in their second round, so there was no third.

@@ -15,7 +15,7 @@ Read `STYLE_GUIDE.md` first; it says how things must look. This file says what e
 3. Ship it: `node tools/bake.mjs <pack>`. Pack names are in `tools/art/packs.json`. Fix every "touches the edge of its cell".
 4. The game reads it through `src/art/atlas.js`.
 
-Rules: the anchor (`ox`, `oy`) is the point on the ground under the thing. Model everything at true size (never scale a finished picture). Colours that the game may change use slots (`$skin`, `$hair`, `$a`, `$b`, `$c`, `$d`, `$eye`, `$glow`); give defaults in `look`. Things that aim use `dirs` (0 faces right, then clockwise on screen) so the light stays put; walkers use front and back views and the game mirrors them.
+Rules: the anchor (`ox`, `oy`) is the point on the ground under the thing. Model everything at true size (never scale a finished picture). Colours that the game may change use slots (`$skin`, `$hair`, `$a`, `$b`, `$c`, `$d`, `$eye`, `$glow`); give defaults in `look`. Things that aim use `dirs` (0 faces right, then clockwise on screen) so the light stays put; walkers use front and back views and the game mirrors them. **A walker with a V or with words on it** also gets the views `l` and `m`: front and back again with the marks written backwards (`FLIP` in `src/art/vmark.js`), so that they read right once the game has mirrored them. Every soldier has them; bosses are listed in `MARKED` in `tools/art/bosses.mjs`.
 
 ## The list
 
