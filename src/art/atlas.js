@@ -13,7 +13,7 @@ export async function loadPacks(names, onProgress, base = 'assets/') {
       const [meta, blob] = await Promise.all([fetch(`${base}${n}.json`).then((r) => { if (!r.ok) throw new Error(`missing art: ${n}.json`); return r.json(); }), fetch(`${base}${n}.png`).then((r) => r.blob())]);
       const bmp = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = makeCanvas(bmp.width, bmp.height), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(bmp, 0, 0);
       const d = new Uint32Array(g.getImageData(0, 0, bmp.width, bmp.height).data.buffer); packs[n] = { w: bmp.width, h: bmp.height, d, ramps: meta.ramps }; bmp.close?.();
-      for (const [k, m] of Object.entries(meta.kinds)) kinds[k] = { name: k, pack: n, ...m, per: m.n * m.views.length };
+      for (const [k, m] of Object.entries(meta.kinds)) if (kinds[k]) throw new Error(`two pictures are called "${k}": in ${kinds[k].pack} and ${n}`); else kinds[k] = { name: k, pack: n, ...m, per: m.n * m.views.length };
     } onProgress?.(++done, names.length);
   }));
 }
