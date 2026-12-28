@@ -17,7 +17,7 @@ const PACKS = ['dead', 'velscour', 'bosses', 'heroes', 'guns', 'pets', 'towers',
 let done = 0; function loading() { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#0d0718'; g.fillRect(0, 0, W, H); g.setTransform(sc, 0, 0, sc, 0, 0); const w = W / sc, h = H / sc; text(g, 'Digging everybody up...', w / 2, h / 2 - 16, { align: 0.5 }); g.fillStyle = '#33244f'; g.fillRect(w / 2 - 80, h / 2, 160, 6); g.fillStyle = '#a8ff3f'; g.fillRect(w / 2 - 80, h / 2, (160 * done) / PACKS.length, 6); }
 loading(); shelf.load(); await Promise.all([loadArt(), ...PACKS.map((p) => loadPacks([p]).catch((e) => console.warn('pack', p, e.message)).then(() => { done++; loading(); }))]);
 let last = performance.now(); app.fps = 60; app.set = (s) => { app.scene?.leave?.(); app.scene = s; };
-function frame(now) { requestAnimationFrame(frame); const dt = Math.min(0.1, (now - last) / 1000); last = now; app.tick(dt); }
+function frame(now) { requestAnimationFrame(frame); const dt = Math.min(0.1, (now - last) / 1000); last = now; if (!app.hold) app.tick(dt); }
 app.tick = (dt) => { app.fps += (1 / Math.max(dt, 0.001) - app.fps) * 0.05; input.poll(dt); const t0 = performance.now(); app.scene?.update(dt); g.setTransform(1, 0, 0, 1, 0, 0); app.scene?.draw(g, W, H, sc, dt); app.ms = performance.now() - t0; input.end(); };
 // ---- from place to place ----
 const look = () => ({ gore: opts.gore / 2, numbers: opts.numbers }), RUN = 'shz.run', ready = (s) => { s.app = app; if (s.stage) s.stage.fx.quake = opts.shake; return s; };
