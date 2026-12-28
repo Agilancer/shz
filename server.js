@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import dgram from 'node:dgram';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { exec } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 const ROOT = path.dirname(fileURLToPath(import.meta.url)), UDP = 47474, MAGIC = 'SHZ1';
@@ -19,7 +19,7 @@ export function addresses() {
 const spread = ({ a, m }) => a.split('.').map((v, i) => (+v | (~+m.split('.')[i] & 255))).join('.');
 /** Start serving. o: { port, saves (folder), udp: false to stay silent } → { port, close, room } */
 export function start(o = {}) {
-  const saves = o.saves || path.join(ROOT, 'saves'), room = { host: null, who: '', place: '', n: 0, guests: new Map() }, others = new Map(); let next = 1, port = o.port || 7777;
+  const saves = o.saves || path.join(ROOT, 'saves'), room = { host: null, who: '', place: '', n: 0, guests: new Map() }, others = new Map(), ID = randomUUID().slice(0, 8); let next = 1, port = o.port || 7777;
   const local = (q) => { const h = String(q.headers.host || '').replace(/:\d+$/, ''); return h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || addresses().some((x) => x.a === h) || h === os.hostname() || h.endsWith('.local') || !!o.anyHost; };
   const json = (r, v, code = 200) => { r.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' }); r.end(JSON.stringify(v)); };
   const web = http.createServer((q, r) => {
@@ -38,7 +38,7 @@ export function start(o = {}) {
   });
   // ---- WebSocket by hand (RFC 6455): text messages, pieces, ping, close ----
   web.on('upgrade', (q, s) => {
-    const u = new URL(q.url, 'http://x'), k = q.headers['sec-websocket-key']; if (u.pathname !== '/ws' || !k || !local(q) || (q.headers.origin && q.headers.origin !== `http://${q.headers.host}`)) { s.destroy(); return; }
+    const u = new URL(q.url, 'http://x'), k = q.headers['sec-websocket-key']; if (u.pathname !== '/ws' || !k || !local(q) || (q.headers.origin && q.headers.origin !== `http://${q.headers.host}` && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(q.headers.origin))) { s.destroy(); return; }
     s.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + createHash('sha1').update(k + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64') + '\r\n\r\n'); s.setNoDelay(true);
     const me = { s, id: next++, host: u.searchParams.get('role') === 'host', open: true, seen: Date.now(), send(t) { if (this.open) frame(s, 1, Buffer.from(t)); } }; let buf = Buffer.alloc(0), parts = [], size = 0;
     const bye = () => { if (!me.open) return; me.open = false; s.destroy(); if (room.host === me) { room.host = null; room.who = room.place = ''; room.n = 0; for (const g of room.guests.values()) g.send('!gone'); } else if (room.guests.delete(me.id)) room.host?.send('-' + me.id); };
@@ -51,11 +51,11 @@ export function start(o = {}) {
     if (me.host) { if (room.host) { me.send('!busy'); setTimeout(bye, 200); return; } room.host = me; room.who = (u.searchParams.get('who') || 'Somebody').slice(0, 20); for (const g of room.guests.values()) me.send('+' + g.id); } else if (room.guests.size > 7) { me.send('!full'); setTimeout(bye, 200); } else { room.guests.set(me.id, me); if (room.host) room.host.send('+' + me.id); else me.send('!gone'); }
   });
   /** The host writes 'id|text' or '*|text', and '#{...}' about the room. What a guest writes goes to the host as 'id|text'. */
-  function said(me, t) { if (me === room.host) { if (t[0] === '#') { const v = JSON.parse(t.slice(1)); room.who = String(v.who || '').slice(0, 40); room.place = String(v.place || '').slice(0, 40); room.n = v.n | 0; return; } const i = t.indexOf('|'), to = t.slice(0, i), m = t.slice(i + 1); if (to === '*') { const b = Buffer.from(m); for (const g of room.guests.values()) if (g.open && g.s.writableLength < 3e6) frame(g.s, 1, b); } else room.guests.get(+to)?.send(m); } else if (room.guests.has(me.id)) room.host?.send(me.id + '|' + t); }
+  function said(me, t) { if (me === room.host) { if (t[0] === '#') { const v = JSON.parse(t.slice(1)); room.who = String(v.who || '').slice(0, 40); room.place = String(v.place || '').slice(0, 40); room.n = v.n | 0; return; } const i = t.indexOf('|'), to = t.slice(0, i), m = t.slice(i + 1); if (to === '*') { const b = Buffer.from(m); for (const g of [...room.guests.values()]) if (g.s.writableLength > 3e6) g.bye(); else frame(g.s, 1, b); } else room.guests.get(+to)?.send(m); } else if (room.guests.has(me.id)) room.host?.send(me.id + '|' + t); }
   const beat = setInterval(() => { const now = Date.now(); for (const c of [room.host, ...room.guests.values()]) if (c) { if (now - c.seen > 25000) c.bye(); else if (c.open) frame(c.s, 9, Buffer.alloc(0)); } }, 8000); beat.unref?.();
   // ---- finding each other ----
-  let udp = null, shout = null; if (o.udp !== false) { udp = dgram.createSocket({ type: 'udp4', reuseAddr: true }); udp.on('error', () => { try { udp.close(); } catch { /* it was closed */ } udp = null; }); udp.on('message', (b, from) => { try { const [m, t] = [b.toString('utf8', 0, 4), b.toString('utf8', 4)]; if (m !== MAGIC) return; const v = JSON.parse(t); if (!Number.isInteger(v.port) || v.port < 1 || v.port > 65535 || (addresses().some((x) => x.a === from.address) && v.port === port)) return; const url = `http://${from.address}:${v.port}`; others.set(url, { url, who: String(v.who || '').slice(0, 40), place: String(v.place || '').slice(0, 40), t: Date.now() }); } catch { /* not ours */ } }); udp.bind(UDP, () => { try { udp.setBroadcast(true); } catch { /* then we only listen */ } });
-    shout = setInterval(() => { if (!udp || !room.host) return; const m = Buffer.from(MAGIC + JSON.stringify({ port, who: room.who, place: room.place })); for (const a of addresses()) udp.send(m, UDP, spread(a), () => {}); }, 2000); shout.unref?.(); }
+  let udp = null, shout = null; if (o.udp !== false) { udp = dgram.createSocket({ type: 'udp4', reuseAddr: true }); udp.on('error', () => { try { udp.close(); } catch { /* it was closed */ } udp = null; }); udp.on('message', (b, from) => { try { const [m, t] = [b.toString('utf8', 0, 4), b.toString('utf8', 4)]; if (m !== MAGIC) return; const v = JSON.parse(t); if (!Number.isInteger(v.port) || v.port < 1 || v.port > 65535 || (addresses().some((x) => x.a === from.address) && v.port === port)) return; const url = `http://${from.address}:${v.port}`; const id = String(v.id || url).slice(0, 40), was = others.get(id); if (id === ID) return; others.set(id, { url: was && Date.now() - was.t < 7000 ? was.url : url, who: String(v.who || '').slice(0, 40), place: String(v.place || '').slice(0, 40), t: Date.now() }); } catch { /* not ours */ } }); udp.bind(UDP, () => { try { udp.setBroadcast(true); } catch { /* then we only listen */ } });
+    shout = setInterval(() => { if (!udp || !room.host) return; const m = Buffer.from(MAGIC + JSON.stringify({ id: ID, port, who: room.who, place: room.place })); for (const a of addresses()) udp.send(m, UDP, spread(a), () => {}); }, 2000); shout.unref?.(); }
   return new Promise((ok, no) => { let tries = 0; web.on('error', (e) => { if (e.code === 'EADDRINUSE' && !o.exact && tries++ < 20) { port++; web.listen(port, o.bind || '0.0.0.0'); } else no(e); }); web.listen(port, o.bind || '0.0.0.0', () => { port = web.address().port; ok({ port, room, close: () => { clearInterval(beat); clearInterval(shout); try { udp?.close(); } catch { /* closed */ } room.host?.bye(); for (const g of [...room.guests.values()]) g.bye(); web.close(); web.closeAllConnections?.(); } }); }); });
 }
 function frame(s, op, b) { if (s.destroyed) return; const n = b.length, h = n < 126 ? Buffer.from([128 | op, n]) : n < 65536 ? Buffer.from([128 | op, 126, n >> 8, n & 255]) : Buffer.alloc(10); if (n >= 65536) { h[0] = 128 | op; h[1] = 127; h.writeBigUInt64BE(BigInt(n), 2); } s.write(h); if (n) s.write(b); }

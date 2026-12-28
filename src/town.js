@@ -30,7 +30,7 @@ class Beast {
 const BEAST_FILL = {};
 export class Town extends Run {
   constructor(people, app, o = {}) {
-    super(people, o.world ? o : { map: 'town', diff: 'normal', seed: 11, look: o.look }); this.app = app; this.folk = MAPS.town.vendors.filter((v) => NPCS[v.id]).map((v) => new Folk(v)); this.beasts = BEASTS.map((b) => new Beast(...b)); this.world.npcs = [...this.folk, ...this.beasts]; this.top = { draw: (g, w, st, uw) => this.sign(g, uw), hear() {} }; this.chat = 3; for (const { P } of people) { daily(P); shelf.put(P); }
+    super(people, o.world ? o : { map: 'town', diff: 'normal', seed: 11, look: o.look }); this.app = app; this.folk = MAPS.town.vendors.filter((v) => NPCS[v.id]).map((v) => new Folk(v)); this.beasts = BEASTS.map((b) => new Beast(...b)); this.world.npcs = [...this.folk, ...this.beasts]; this.top = { draw: (g, w, st, uw) => this.sign(g, uw), hear() {} }; this.chat = 3; for (const { P } of this.people) { daily(P); shelf.put(P); }
   }
   update(dt) {
     super.update(dt); music('town'); const w = this.world, P = input.pointer; for (const n of w.npcs) n.tick(dt, w); this.chatter(dt);
