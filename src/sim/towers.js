@@ -1,6 +1,7 @@
 // The twenty-four towers. Each kind has its own behaviour in AI below; everything a tower is worth is worked out once in tune() and kept on it.
 import { TILE, TOWERS, BRICKS, CRITS } from '../data/arsenal.js';
 import { TAU, clamp, angDiff, turnTo } from '../core/util.js';
+import { TOP } from './players.js';
 import { ev, hurt, apply, chill, stun, mark, slow, blast, shoot, lob, arc, after, heal } from './combat.js';
 export const lvDmg = (lv) => Math.pow(1.27, lv - 1), lvRate = (lv) => 1 + 0.035 * (lv - 1), lvRange = (lv) => 1 + Math.min(0.4, 0.02 * (lv - 1));
 export const upCost = (k, lv) => Math.round(TOWERS[k].cost * 0.72 * Math.pow(1.4, lv - 1));
@@ -17,7 +18,6 @@ export function tune(w, t) {
   t.S = S; t.X = X; t.D = D; t.flags = fl; t.dmg = D.dmg * lvDmg(t.lv) * (1 + (S.tDmg || 0)) * dm; t.rate = D.rate * lvRate(t.lv) * (1 + (S.tRate || 0)); t.range = Math.min(2000, D.range * lvRange(t.lv) * (1 + (S.tRange || 0))); t.area = 1 + (S.tArea || 0); t.cc = (D.critB || 0.04) + (S.tCrit || 0); t.cd_ = 1.6 + (S.tCritDmg || 0); t.proj = (D.proj || 1) + Math.floor((S.tProj || 0) + 0.001) + (X.proj || 0); t.projC = ((S.tProj || 0) % 1); t.max = (D.max || 0) + (X.max || 0) + (fl.summoner && D.max ? 1 : 0); t.dirty = false;
 }
 const roll = (w, t) => (w.R.chance(t.cc) ? t.cd_ : 1);
-const TOP = 26;                                                               // how far above the tile a muzzle sits
 /** The best target in reach, by the tower's order. */
 export function pick(w, t, o = {}) {
   const r = o.r || t.range, min = o.min || t.D.min || 0, T = o.target || (TOWERS[t.k].target === 'strong' && !t.aimSet ? 'strong' : ['first', 'strong', 'close', 'weak'][t.tgt | 0]), wall = o.los !== false; const L = [];
@@ -45,7 +45,7 @@ const AI = {
     if ((t.fire = (t.fire || 0) + 1) % 7 === 0) { const d = t.range * w.R.range(0.45, 0.95), a = t.ang + w.R.range(-0.3, 0.3); w.zones.push({ id: w.uid(), k: 'fire', x: t.px + Math.cos(a) * d, y: t.py + Math.sin(a) * d, r: 18 * t.area, t: 2 * (1 + (t.X.ground || 0)), dmg: t.dmg * 2.4 * (1 + (t.X.ground || 0) * 0.5), el: 'fire', p: t.own, tw: t, tick: 0.2 }); }
   },
   aura(w, t, dt) { t.cd -= dt; if (t.cd <= 0) { t.cd = 1.2; t.kick = 0.2; if (t.X.healAura) for (const p of w.players) if (Math.hypot(p.x - t.px, p.y - t.py) < t.range) heal(w, p, t.X.healAura * (1 + t.lv * 0.1) * 1.2); if (w.left > 0) ev(w, 'tfire', t.id, t.k); } for (const p of w.players) if (Math.hypot(p.x - t.px, p.y - t.py) < t.range) p.buff.rally = 0.3; },
-  chain(w, t, dt) { if (!ready(t, dt)) return; const f = pick(w, t); if (!f) { t.cd = 0.08; return; } again(w, t); fired(w, t); const c = roll(w, t) * (1 + (t.S.shock || 0)); ev(w, 'arc', [[t.px, t.py - 40], [Math.round(f.x), Math.round(f.y - f.r)]]); hurt(w, f, t.dmg * c, { p: t.own, t, el: 'shock', crit: c > 1.5 }); if (!f.dead) after(w, { p: t.own, el: 'shock' }, f, t.dmg, t.S, t); arc(w, f, t.D.chain + (t.X.chain || 0) + t.proj - 1 + Math.floor(t.lv / 4), t.dmg * c * 0.8, 92, { p: t.own, t }); },
+  chain(w, t, dt) { if (!ready(t, dt)) return; const f = pick(w, t); if (!f) { t.cd = 0.08; return; } again(w, t); fired(w, t); const c = roll(w, t) * (1 + (t.S.shock || 0)); ev(w, 'arc', [[t.px, t.py - 40 - TOP], [Math.round(f.x), Math.round(f.y - f.r)]]); hurt(w, f, t.dmg * c, { p: t.own, t, el: 'shock', crit: c > 1.5 }); if (!f.dead) after(w, { p: t.own, el: 'shock' }, f, t.dmg, t.S, t); arc(w, f, t.D.chain + (t.X.chain || 0) + t.proj - 1 + Math.floor(t.lv / 4), t.dmg * c * 0.8, 92, { p: t.own, t }); },
   spawn(w, t, dt) {
     const U = w.units.filter((u) => u.tw === t && !u.dead); t.cd -= dt * (1 + (t.S.tRate || 0)); if (U.length < t.max && t.cd <= 0) { t.cd = t.D.every * 0.9; const spot = w.spotNear(t.px, t.py, 60); if (spot) { const s = 1 + (t.S.summon || 0), hp = t.D.uhp * lvDmg(t.lv) * s * (1 + (t.S.tDmg || 0) * 0.5); w.units.push({ id: w.uid(), k: t.D.unit, x: spot[0], y: spot[1], hx: spot[0], hy: spot[1], hp, max: hp, r: t.D.unit === 'tankbot' ? 12 : 9, tw: t, own: t.own, dmg: t.dmg * s, rate: t.D.rate, range: t.D.unit === 'tankbot' ? 96 : 30, leash: t.range, v: t.D.unit === 'tankbot' ? 46 : 150, cd: 0, a: 1.57, thorn: t.X.thorn ? t.dmg * 1.5 : 0, boom: t.X.boom ? t.dmg * 7 : 0, dbl: t.X.dbl || 0, an: 0 }); fired(w, t); ev(w, 'spawnU', t.D.unit, Math.round(spot[0]), Math.round(spot[1])); } } else if (U.length >= t.max) t.cd = Math.max(t.cd, 2);
   },

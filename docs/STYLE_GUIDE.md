@@ -84,7 +84,7 @@ Value plan for any screen: **ground dark to middle, enemies middle, heroes and p
 ## 8. Blood and gibs
 
 Lots, and cartoonish. A kill bursts into pieces that came from *that* zombie (its skin, its shirt), thrown away from the shot, bouncing once or twice and staying on the floor.
-Blood pools are three flat steps with a hard edge and stay for the whole wave. Ghosts burst into ice, machines into sparks and cogs. Settings can turn it down.
+Blood pools are three flat steps with a hard edge and stay for the whole wave. **When the wave is over everything on the floor fades away**: it waits a second and a half, then goes in three (`SWEEP` in `src/render/fx.js`), and what lands late is swept too. The maps have no blood painted into them, so a clean floor is clean. Ghosts burst into ice, machines into sparks and cogs. Settings can turn it down.
 Flying pieces drip most at the start and then run dry; where blood lands it is a **smear along its way**, thick first and thin at the end, never a row of dots.
 Shots land on the chest. Damage numbers stand over the head and add up in a crowd.
 The dead keep their hair: eight dusty colours, dealt out by number, on the head that flies off too.

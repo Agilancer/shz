@@ -26,6 +26,7 @@ Rules: the anchor (`ox`, `oy`) is the point on the ground under the thing. Model
 **guns** all 16, `dirs: 24`, three tiers of grandeur, gloved hands on them.
 **pets** twelve, three stages each: `idle` 4, `walk` 6, `atk` 4.
 **towers** 24, three tiers each: `<id>_base` and, if it aims, `<id>_head` with `dirs: 16`.
+A tower **stands on the block's raised top**, never over the whole picture of the block: its foot is at `SEAT` (`src/render/stage.js`), it throws a shadow on the top, and the block's front face stays in full view ([before and after](visuals/tower_seats.png)). Barrels, flashes, beams, lights and the ghost of a tower in hand follow the same height.
 **blocks** thirteen brick types that join up, five kinds of critical square.
 **fx** shots, blasts, flames, clouds, gibs, pools, pickups, marks.
 **world**, **town** floors, walls, roofs, props, parallax layers, buildings.

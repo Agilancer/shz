@@ -31,7 +31,9 @@ These came from the people the game is for. Do not undo them without asking.
 - Guns shoot by themselves at the nearest enemy. The first gun never runs dry.
 - Opening packs happens in one's own corner while the others play on.
 - Mr. Velscour is a **man in a business suit**. The V is horned, its left blade lit, never mirrored.
-- Lots of blood and gibs, cartoonish, with a switch to turn it down.
+- Towers stand **on top of** the blocks, with the front of the block in full view.
+- Lots of blood and gibs, cartoonish, with a switch to turn it down. They **fade away after every wave**.
+- Weapons show their **DPS**. A weapon in the bag, pointed at or tapped, stands beside the one that is carried: better in green, worse in red.
 - People **type their own names**.
 - Art is far more detailed than the usual pixel game, and original. The reference pictures are not in this repository and are never copied.
 - No critic gets more than three rounds.

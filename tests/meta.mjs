@@ -2,7 +2,10 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import * as M from '../src/meta/profile.js';
-import { PACK_IDS, SLOTS, gemSlots } from '../src/data/items.js';
+import { PACK_IDS, SLOTS, gemSlots, makeItem } from '../src/data/items.js';
+import { GUNS } from '../src/data/arsenal.js';
+import { gunNow, dps } from '../src/sim/players.js';
+import { RNG } from '../src/core/util.js';
 import { CLASS_TREES } from '../src/data/trees.js';
 import { World, DT } from '../src/sim/world.js';
 export default {
@@ -10,6 +13,11 @@ export default {
   'ripping, equipping, sockets, enchanting, fusing, selling'() {
     const P = M.newProfile('Ada', 'soldier', {}); P.bucks = 1e6; for (let i = 0; i < 80; i++) { assert(M.buyPack(P, PACK_IDS[i % PACK_IDS.length])); } while (P.packs.length) assert(M.rip(P, 0)); for (const s of SLOTS) { const it = P.inv.filter((i) => i.k === s).sort((a, b) => b.r - a.r)[0]; assert(it, s); M.equip(P, it.u); } const g = P.inv.find((i) => i.k === 'gun' && i.r >= 2), gem = P.inv.find((i) => i.k === 'gem'); assert(gemSlots(g) > 0); const n = P.inv.length; assert(M.socket(P, g.u, gem.u, 0)); assert.equal(P.inv.length, n - 1); assert(M.unsocket(P, g.u, 0)); assert.equal(P.inv.length, n);
     const free = P.inv.filter((i) => !M.inUse(P, i.u) && i.r === 0).slice(0, 3); const f = M.fuse(P, free.map((i) => i.u)); assert.equal(f.r, 1); const L = M.level(P, g.u); assert(L); assert.equal(g.lv, 2); const s = M.specOf(P); assert(Object.keys(s.mods).length > 4); assert.equal(P.deck.length, 25);
+  },
+  'a gun in the bag says what it would do in these hands, and that is what it does'() {
+    const P = M.newProfile('Ada', 'soldier', {}); M.gainXp(P, 3000); const R = new RNG(4), a = makeItem(R, 'gun', { id: 'rifle', r: 1 }), b = makeItem(R, 'gun', { id: 'rifle', r: 4 }); P.inv.push(a, b); assert.equal(M.carried(P, 'rifle'), null); M.equip(P, a.u); assert.equal(M.carried(P, 'rifle'), a);
+    const A = M.gunSheet(P, 'rifle', a), B = M.gunSheet(P, 'rifle', b), none = M.gunSheet(P, 'rifle'); assert(none.dps < A.dps && A.dps < B.dps, 'better cards hit harder');
+    M.equip(P, b.u); const w = new World({ map: 'suburb', diff: 'easy', wave: 1, seed: 3, specs: [M.specOf(P)] }), p = w.players[0], G = gunNow(w, p); assert(Math.abs(G.dmg - B.dmg) < 1e-6 && Math.abs(G.rate - B.rate) < 1e-6 && Math.abs(dps(p, p.guns[0]) - B.dps) < 1e-6); for (const id in GUNS) assert(M.gunSheet(P, id).dps > 0, id);
   },
   'the tree can be learned outward from the heart and taken back only from the edge'() { const P = M.newProfile('Ada', 'sniper', {}); M.gainXp(P, 5000); const T = CLASS_TREES.sniper, a = T.by.h.l[0]; assert(!M.learn(P, T.nodes.find((n) => n.k === 'key').id)); assert(M.learn(P, a)); const b = T.by[a].l.find((q) => q !== 'h'); assert(M.learn(P, b)); assert(!M.unlearn(P, a)); assert(M.unlearn(P, b)); assert(M.unlearn(P, a)); },
   'export and import give the same person'() { const P = M.newProfile('Zoë ★', 'engineer', { hair: 'bun' }); const Q = M.importText(M.exportText(P)); assert.deepEqual(JSON.parse(JSON.stringify(Q)), JSON.parse(JSON.stringify(P))); assert.equal(M.importText('rubbish'), null); },
