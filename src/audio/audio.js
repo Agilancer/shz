@@ -7,6 +7,8 @@ export function wake() {
   noiseBuf = C.createBuffer(1, C.sampleRate, C.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; if (want) music(want);
 }
 export function setVol() { if (!C) return; sfxBus.gain.value = vol.sfx ** 1.6; musBus.gain.value = vol.music ** 1.6 * 0.7; }
+/** Browsers stay silent until somebody clicks or presses a key; a controller does not count. */
+export const silent = () => !C || C.state !== 'running';
 export const sleep = () => { if (C?.state === 'running') C.suspend(); }, awake = () => { if (C?.state === 'suspended') C.resume(); };
 const env = (g, t, a, d, v) => { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
 /** A tone sliding from f0 to f1. */

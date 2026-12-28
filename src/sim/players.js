@@ -35,13 +35,17 @@ export function hop(w, e, vx, vy, dt) {
   const G = w.grid, top = (x, y) => { const i = G.at(x, y); return i >= 0 && G.b[i] ? TOP : 0; }, here = top(e.x, e.y); if (e.air) { e.vz -= GRAV * dt; e.z += e.vz * dt; if (e.vz <= 0 && e.z <= here) { e.z = here; e.vz = 0; e.air = 0; e.land = 0.12; return true; } return false; }
   if (e.land > 0) e.land -= dt; const v = Math.hypot(vx, vy), la = clamp(v * 0.085, 0, 13), next = v > 8 ? top(e.x + (vx / v) * la, e.y + (vy / v) * la) : here, up = Math.max(here, next) > e.z + 1, off = !up && here < e.z - 1; if (!up && !off) { e.z = here; return false; } e.air = 1; e.vz = Math.sqrt(2 * GRAV * (up ? TOP + 8 : 7)); return true;
 }
+/** Walking, sliding along walls and hopping. The host uses it for everybody, a guest's screen for the people sitting there. */
+export function stride(w, p, I, dt, me) {
+    let mx = I.mx || 0, my = I.my || 0; const l = Math.hypot(mx, my); if (l > 1) { mx /= l; my /= l; } if (me) mx = my = 0; p.mov = Math.min(1, Math.hypot(mx, my)); const D = p.guns[p.gun].D, v = CLASSES[p.cls].speed * (1 + Math.min(0.8, p.S.speed || 0)) * (p.firing && D.slow ? 1 - D.slow : 1) * (p.buff.haste > 0 ? 1.4 : 1) * (p.slowT > 0 ? 0.6 : 1); p.slowT = (p.slowT || 0) - dt; const k = Math.min(1, dt * 14); p.vx += (mx * v - p.vx) * k; p.vy += (my * v - p.vy) * k; const fr = Math.exp(-dt * 8); p.kx *= fr; p.ky *= fr;
+    p.x += (p.vx + p.kx) * dt; p.y += (p.vy + p.ky) * dt; w.grid.push(p, 8, (i) => w.grid.c[i] < 2); if (hop(w, p, p.vx + p.kx, p.vy + p.ky, dt)) ev(w, p.air ? 'hop' : 'land', p.i, Math.round(p.x), Math.round(p.y), p.air ? 0 : p.z); p.still = p.mov > 0.1 ? 0 : p.still + dt; p.walk += Math.hypot(p.vx, p.vy) * dt; if (p.mov > 0.1) p.dir = Math.atan2(my, mx);
+}
 export function stepPlayers(w, inputs, dt) {
   for (const p of w.players) {
     const I = inputs[p.i] || {}; for (const b in p.buff) p.buff[b] -= dt; p.hitT -= dt; p.kick -= dt; p.safe -= dt; p.unseen = (p.unseen || 0) - dt; p.cd -= dt; if (p.skillT > 0) p.skillT -= dt * (1 + (p.S.skill || 0)) * (p.nearBat ? 1.5 : 1); if (p.warT > 0 && (p.warT -= dt) <= 0) p.war = 0; if (p.ultT > 0) stepUlt(w, p, dt);
     if (!p.on) continue; const me = w.shaking && (w.shaking.a === p.i || w.shaking.b === p.i);
     if (p.down) { p.mov = 0; stepDown(w, p, dt); stepPet(w, p, dt); continue; }
-    let mx = I.mx || 0, my = I.my || 0; const l = Math.hypot(mx, my); if (l > 1) { mx /= l; my /= l; } if (me) mx = my = 0; p.mov = Math.min(1, Math.hypot(mx, my)); const D = p.guns[p.gun].D, v = CLASSES[p.cls].speed * (1 + Math.min(0.8, p.S.speed || 0)) * (p.firing && D.slow ? 1 - D.slow : 1) * (p.buff.haste > 0 ? 1.4 : 1) * (p.slowT > 0 ? 0.6 : 1); p.slowT = (p.slowT || 0) - dt; const k = Math.min(1, dt * 14); p.vx += (mx * v - p.vx) * k; p.vy += (my * v - p.vy) * k; const fr = Math.exp(-dt * 8); p.kx *= fr; p.ky *= fr;
-    p.x += (p.vx + p.kx) * dt; p.y += (p.vy + p.ky) * dt; w.grid.push(p, 8, (i) => w.grid.c[i] < 2); if (hop(w, p, p.vx + p.kx, p.vy + p.ky, dt)) ev(w, p.air ? 'hop' : 'land', p.i, Math.round(p.x), Math.round(p.y), p.air ? 0 : p.z); p.still = p.mov > 0.1 ? 0 : p.still + dt; p.walk += Math.hypot(p.vx, p.vy) * dt; if (p.mov > 0.1) p.dir = Math.atan2(my, mx);
+    stride(w, p, I, dt, me); const D = p.guns[p.gun].D;
     if (p.S.regen) p.hp = Math.min(p.max, p.hp + p.S.regen * dt); if (w.time - (p.hurtAt ?? -9) > 6) p.hp = Math.min(p.max, p.hp + p.max * 0.03 * dt); if (w.phase === 'build') p.hp = Math.min(p.max, p.hp + p.max * 0.12 * dt);
     if (I.gun !== undefined && I.gun !== null && p.guns[I.gun] && (I.gun === 0 || p.ammo[I.gun] > 0)) p.gun = I.gun; if (I.cycle) { for (let q = 1; q <= 4; q++) { const s = (p.gun + I.cycle * q + 8) % 4; if (s === 0 || p.ammo[s] > 0) { p.gun = s; break; } } }
     // the gun finds its own target: the nearest of the dead it can see

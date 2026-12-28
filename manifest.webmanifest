@@ -1,0 +1,2 @@
+{ "name": "Secret Handshake Z", "short_name": "Handshake Z", "start_url": "./index.html", "display": "fullscreen", "orientation": "landscape", "background_color": "#170c28", "theme_color": "#170c28",
+  "icons": [{ "src": "assets/icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }, { "src": "assets/icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }] }

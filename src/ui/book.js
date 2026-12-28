@@ -59,7 +59,7 @@ export class Book {
     if (this.msg) { this.msg.t += dt; if (this.msg.t > 2.4) this.msg = null; else { const mw = textW(this.msg.s) + 20, my = y + H - 42; panel(g, 'pn_velvet', Math.round(x + W / 2 - mw / 2), my, mw, 20); text(g, this.msg.s, x + W / 2, my + 6, { align: 0.5, color: this.msg.c }); } }
   }
   purse(x, y) { const g = this.g, s = fmt(this.P.bucks); text(g, s, x, y, { align: 1, color: '#9cff8a' }); icon(g, 'ic_buck', x - textW(s) - 15, y + 3); }
-  help(x, y) { const g = this.g, k = this.t.dev.kind; if (k === 'touch') { if (this.im.button('x', 'Close', x - 2, y - 5, 56, 18)) this.shut = true; return; } let X = x; for (const [a, s] of [['ok', 'Choose'], ['back', 'Back'], ['prev', ''], ['next', 'Pages']]) { if (this.solo && (a === 'prev' || a === 'next')) continue; X += (key(g, k, a, X, y) || 0) + 3; if (s) { text(g, s, X, y + 1, { color: '#a898c8' }); X += textW(s) + 10; } } }
+  help(x, y) { const g = this.g, k = this.t.dev.face; if (k === 'touch') { if (this.im.button('x', 'Close', x - 2, y - 5, 56, 18)) this.shut = true; return; } let X = x; for (const [a, s] of [['ok', 'Choose'], ['back', 'Back'], ['prev', ''], ['next', 'Pages']]) { if (this.solo && (a === 'prev' || a === 'next')) continue; X += (key(g, k, a, X, y) || 0) + 3; if (s) { text(g, s, X, y + 1, { color: '#a898c8' }); X += textW(s) + 10; } } }
   popup(R) {
     const g = this.g, im = this.im, p = this.pops[this.pops.length - 1]; g.globalAlpha = 0.6; g.fillStyle = '#0d0718'; g.fillRect(this.R.x, this.R.y, this.R.w, this.R.h); g.globalAlpha = 1;
     if (p.k === 'menu') {
