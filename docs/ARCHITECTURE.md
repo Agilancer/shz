@@ -24,7 +24,7 @@ the balance tool. Nothing in `render/`, `ui/` or `audio/` may change the world e
 | `src/meta/profile.js` | A person's save: gear, packs, trees, decks, quests. `specOf(P)` boils it down for a run, `bank()` pays winnings back |
 | `src/art/` | Turns the baked sheets into coloured sprites; dresses heroes in layers; guns in 24 directions |
 | `src/render/` | `scenery.js` paints a map once, `stage.js` draws a frame, `fx.js` owns blood, sparks, numbers and shake |
-| `src/ui/` | `im.js` (menus for any hands), `hud.js` (one Pilot a person), `touch.js`, `top.js` (what belongs to everybody), `book.js`, `shops.js`, `menu.js`, `cardart.js` |
+| `src/ui/` | `im.js` (menus for any hands), `spell.js` (what is your name?), `coach.js` (one lesson at a time), `hud.js` (one Pilot a person), `touch.js`, `top.js` (what belongs to everybody), `book.js`, `shops.js`, `menu.js`, `cardart.js` |
 | `src/net/` | See [NETWORK.md](NETWORK.md) |
 | `src/core/` | Input devices, lettering, palette, small helpers |
 | `tools/` | Painters (`tools/art/`), baking, photos, playing by itself |

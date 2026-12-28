@@ -1,19 +1,19 @@
 // The people: moving, shooting by themselves at the nearest of the dead, skills, ultimates, pets, falling down and being helped up, and the Secret Handshake.
 import { GUNS, CLASSES, SKILLS, TILE } from '../data/arsenal.js';
 import { PETS, GPOW, power, modsOf } from '../data/items.js';
-import { TAU, clamp, turnTo, angDiff } from '../core/util.js';
+import { TAU, clamp, turnTo, angDiff, cleanName } from '../core/util.js';
 import { add } from '../data/stats.js';
 import { ev, hurt, blast, shoot, lob, arc, stun, mark, heal, apply, hitUnit } from './combat.js';
 import { newDeck, retune } from './deck.js';
 export const MOVES = ['up', 'right', 'down', 'left'], MOVE_NAMES = { up: 'High five', right: 'Slap', down: 'Low dap', left: 'Snap' };
 /** spec: what a profile brings into a run (meta/profile.js, specOf). */
 export function makePlayer(spec, i, start) {
-  const C = CLASSES[spec.cls], S = add(add({}, C.base), spec.mods), fl = spec.flags || {}, p = { i, spec, cls: spec.cls, name: spec.name, x: start[0], y: start[1], z: 0, vx: 0, vy: 0, kx: 0, ky: 0, dir: 1.57, aim: 1.57, mov: 0, walk: 0, down: 0, lift: 0, back: 0, S, base: S, flags: fl, buff: {}, cash: 0, gun: 0, ammo: [0, 0, 0, 0], cd: 0, spin: 0, heat: 0, still: 0, skillT: 0, ult: 0.25, ultT: 0, kills: 0, dealt: 0, downs: 0, placed: 0, gl: 0, war: 0, hp: 1, max: 1, hitT: 0, safe: 0, kick: 0, gain: { xp: 0, bucks: 0, packs: [], txp: {}, bond: {} }, ready: false, on: true };
+  const C = CLASSES[spec.cls], S = add(add({}, C.base), spec.mods), fl = spec.flags || {}, p = { i, spec, cls: spec.cls, name: cleanName(spec.name) || 'Nobody', x: start[0], y: start[1], z: 0, vx: 0, vy: 0, kx: 0, ky: 0, dir: 1.57, aim: 1.57, mov: 0, walk: 0, down: 0, lift: 0, back: 0, S, base: S, flags: fl, buff: {}, cash: 0, gun: 0, ammo: [0, 0, 0, 0], cd: 0, spin: 0, heat: 0, still: 0, skillT: 0, ult: 0.25, ultT: 0, kills: 0, dealt: 0, downs: 0, placed: 0, gl: 0, war: 0, hp: 1, max: 1, hitT: 0, safe: 0, kick: 0, gain: { xp: 0, bucks: 0, packs: [], txp: {}, bond: {} }, ready: false, on: true };
   p.guns = C.guns.map((id, s) => { const it = spec.guns?.[s], D = GUNS[id], m = it ? modsOf(it) : {}; return { id, D, m, r: it ? it.r : 0, k: (it ? GPOW[it.r] * power(it) : 1), el: spec.ench?.[s]?.el || D.el, x: spec.ench?.[s]?.x, c: it?.c, tier: it ? (it.r >= 4 ? 2 : it.r >= 2 ? 1 : 0) : 0 }; });
   p.max = Math.round(C.hp * (1 + 0.03 * ((spec.lv || 1) - 1)) * (1 + (S.hp || 0)) * (fl.glass ? 0.6 : 1)); p.hp = p.max; p.guns.forEach((g, s) => { p.ammo[s] = s ? ammoMax(p, s) * (s === 1 ? 1 : 0.5) | 0 : 1; }); p.deck = newDeck(spec); if (spec.pet) p.pet = { ...spec.pet, x: p.x - 20, y: p.y + 8, a: 0, cd: 0, D: PETS[spec.pet.id], an: 0, z: 0 }; return p;
 }
 /** New gear, cards or skills in the middle of a run: a fresh body, the same person. The deck keeps its order; only what the cards are made of changes. */
-export function respec(w, p, spec) { const q = makePlayer({ ...spec, col: p.spec.col }, p.i, [p.x, p.y]), hp = p.hp / p.max; for (const k of ['spec', 'S', 'base', 'flags', 'guns', 'pet', 'max']) p[k] = q[k]; p.hp = Math.max(1, Math.round(p.max * hp)); p.name = spec.name; retune(p.deck, spec); p.ammo = p.ammo.map((a, s) => (s ? Math.min(a, ammoMax(p, s)) : 1)); if (p.gun && p.ammo[p.gun] <= 0) p.gun = 0; for (const t of w.towers) if (t.own === p.i) t.dirty = true; w.buildVer++; }
+export function respec(w, p, spec) { const q = makePlayer({ ...spec, col: p.spec.col }, p.i, [p.x, p.y]), hp = p.hp / p.max; for (const k of ['spec', 'S', 'base', 'flags', 'guns', 'pet', 'max']) p[k] = q[k]; p.hp = Math.max(1, Math.round(p.max * hp)); p.name = q.name; retune(p.deck, spec); p.ammo = p.ammo.map((a, s) => (s ? Math.min(a, ammoMax(p, s)) : 1)); if (p.gun && p.ammo[p.gun] <= 0) p.gun = 0; for (const t of w.towers) if (t.own === p.i) t.dirty = true; w.buildVer++; }
 export const ammoMax = (p, s) => (s ? Math.round(p.guns[s].D.ammo * (1 + (p.S.ammoMax || 0) + (p.guns[s].m.ammoMax || 0))) : 1);
 /** How strong this player's own hands are: level, training in this run, gear. */
 export const might = (p) => (1 + 0.045 * ((p.spec.lv || 1) - 1)) * Math.pow(TRAIN, p.gl) * (1 + (p.S.dmg || 0)) * (p.flags.lonewolf ? 1.7 : 1) * (p.flags.glass ? 1.55 : 1) * (p.flags.commander ? 0.75 : 1) * (p.flags.beastmaster ? 0.9 : 1) * (1 + (p.war || 0)) * (p.flags.lastStand && p.hp < p.max * 0.4 ? 2 : 1) * (p.buff.shake > 0 ? 1.4 : 1) * (p.buff.rally > 0 ? 1.15 : 1);

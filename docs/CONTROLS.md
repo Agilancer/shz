@@ -17,6 +17,11 @@ One to four people, in any mixture of:
 **Sitting down:** on the title screen press the first button (A, cross) on each controller. Every controller gets its own place, picks or makes its own hero
 and keeps its own save. Browsers only show a controller once a button on it has been pressed, and stay silent until somebody clicks or presses a key once.
 
+**Your name** comes first when you make a hero. A name is suggested; the first letter you give replaces it. With the keyboard to yourself, type it and press
+Enter. With a controller, half a keyboard or a finger, pick the letters from the board (B takes one away, Menu is done). Two people on one keyboard pick
+letters until one of them is ready; then the other may type. Up to 12 letters; accents are left out, because the game's lettering has none. Later:
+**Pause, Change my name**. Everybody sees it at once, on other screens too, and the save keeps it.
+
 **Later:** an unused controller can jump in at any time, in the town or in the middle of a wave. Leave from the pause menu.
 
 ## The buttons
@@ -31,8 +36,11 @@ and keeps its own save. Browsers only show a controller once a button on it has 
 | Build towers | Y | E, click a tower | Num 2 or . |
 | Ready: start the wave | cross up | G | Num + or ] |
 | Secret Handshake | cross down (or A and B together) | H | Num 8 or P |
-| Backpack | View, Share, minus | Tab | from the pause menu of the keyboard |
-| Pause | Menu, Options, plus | Escape | |
+| Backpack | View, Share, minus | Tab | Num * or I |
+| Map: see the whole place | press the left stick | Z | Num / or U |
+| Pause | Menu, Options, plus | Escape | End or J |
+| No, done | B | Backspace | Num . or M |
+| Lift a block, sell a tower | left trigger | C or Delete | Num - or N |
 
 While **laying blocks**: the left stick or the cross moves the piece square by square, the right stick still walks, the shoulders turn it, pressing the right
 stick swaps it with the kept card, A lays it, left trigger lifts one of your own, B is done.

@@ -77,7 +77,7 @@ export function stepShots(w, dt) {
 function strike(w, s, f) {
   let d = s.dmg; const T = s.tw, pl = w.players[s.p], S = T ? T.S : pl.S, dist = Math.hypot(f.x - s.sx, f.y - s.sy); if (s.far) d *= 1 + s.far * clamp(dist / 330, 0, 1.4); if (!T && pl.flags.marksman) d *= 1 + 0.8 * clamp(dist / 320); if (!T && pl.flags.closeUp) d *= 1 + 0.8 * (1 - clamp(dist / 200));
   if (s.r) { s.dead = s.pierce <= 0; s.pierce--; burst(w, s, d); if (!s.dead) s.hit = [f.id]; return; }
-  hurt(w, f, d, { p: s.p, t: T, el: s.el, crit: s.crit, x: s.sx, y: s.sy, knock: s.knock }); if (!f.dead) after(w, s, f, d, S, T); ev(w, 'hit', Math.round(s.x), Math.round(s.y), +s.a.toFixed(2), s.k, f.robot ? 1 : 0);
+  hurt(w, f, d, { p: s.p, t: T, el: s.el, crit: s.crit, x: s.sx, y: s.sy, knock: s.knock }); if (!f.dead) after(w, s, f, d, S, T); ev(w, 'hit', Math.round(s.x), Math.round(s.y), +s.a.toFixed(2), s.k, f.robot ? 1 : 0, Math.round(f.r * 2.3));
   if (!T && pl.flags.boomMain && s.slot === 0) blast(w, f.x, f.y, 34, d * 0.4, { p: s.p, el: 'fire', pic: 'mini' }); if (!T && pl.flags.conduct && s.crit) arc(w, f, 2, d * 0.5, 90, { p: s.p });
   s.pierce--; if (s.bounce > 0 && s.k === 'sawblade') { s.bounce--; const g = w.closest(f.x, f.y, 170, (q) => !s.hit.includes(q.id)); if (g) s.a = Math.atan2(g.y - s.y, g.x - s.x); } if (s.pierce < 0) s.dead = true;
 }

@@ -19,11 +19,12 @@ There is nothing to compile. Needed: [Node.js](https://nodejs.org) 22 or later, 
 | `node tools/check.mjs` | every script reads without errors | 3 s |
 | `node tests/run.mjs` | rules, saves, controllers, network, camera code, art names. Names pick parts: `… meta sim` | 20 s |
 | `node tools/couch.mjs <outdir>` | four controllers on one screen, start to finish, with photos | 1 min |
+| `node tools/names.mjs <outdir>` | names with a real keyboard: alone, two on one keyboard, changed later | 20 s |
 | `node tools/house.mjs <outdir>` | three devices with the real server | 1 min |
 | `node tools/phone.mjs <outdir>` | a phone, with real fingers | 1 min |
 | `node tools/balance.mjs fresh` | how far new heroes come (`clumsy`, `party`, `towers`, `career`: see the top of the file) | 1 min |
 
-The three browser tools need [Playwright](https://playwright.dev) with Chromium installed globally. The game itself never does.
+The four browser tools need [Playwright](https://playwright.dev) with Chromium installed globally. The game itself never does.
 
 ## Look at it
 

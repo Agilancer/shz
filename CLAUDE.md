@@ -16,7 +16,7 @@ Secret Handshake Z: a hero tower defense with mazing for 1 to 4 people, made for
 
 ## Before a commit
 
-`node tools/check.mjs` and `node tests/run.mjs`. Touched menus or input: `tools/couch.mjs` and `tools/phone.mjs`. Touched the network: `tools/house.mjs`. Touched numbers: `tools/balance.mjs`.
+`node tools/check.mjs` and `node tests/run.mjs`. Touched menus or input: `tools/couch.mjs`, `tools/names.mjs` and `tools/phone.mjs`. Touched the network: `tools/house.mjs`. Touched numbers: `tools/balance.mjs`.
 Changed something you can see: take photographs with `tools/tour.mjs` in **real drawn time** (`for (…) S.tick(1/60)`) and look at them. `S.skip()` hides effects.
 
 ## Style of the code
