@@ -6,7 +6,7 @@ import fs from 'node:fs';
 export const root = path.resolve(import.meta.dirname, '..');
 const globalMods = [process.env.NODE_PATH, process.env.APPDATA && path.join(process.env.APPDATA, 'npm/node_modules'), '/usr/lib/node_modules', '/usr/local/lib/node_modules'].filter((p) => p && fs.existsSync(path.join(p, 'playwright')));
 export const { chromium } = createRequire(path.join(globalMods[0] || root, 'x.js'))('playwright');
-const T = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/json' };
+const T = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.png': 'image/png', '.json': 'application/json', '.mp3': 'audio/mpeg', '.webmanifest': 'application/json' };
 export const serve = () => new Promise((ok) => {
   const s = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])), p = f.endsWith(path.sep) ? f + 'index.html' : f; if (!p.startsWith(root) || !fs.existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(p)] || 'application/octet-stream' }); r.end(fs.readFileSync(p)); });
   s.listen(0, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${s.address().port}/`, close: () => s.close() }));

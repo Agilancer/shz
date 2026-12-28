@@ -36,4 +36,4 @@ A hero tower defense with mazing for one to four people on one screen or one net
 
 ## For builders
 
-`node tests/run.mjs` runs every check. `node tools/bake.mjs <pack>` paints an atlas again from the code in `tools/art/`. All pictures and all sounds in this game are made by code in this repository.
+`node tests/run.mjs` runs every check. `node tools/bake.mjs <pack>` paints an atlas again from the code in `tools/art/`. All pictures in this game are made by code in this repository. The sounds and the music are recordings from the owner's own library, made with OpenAI's sound generation and synthesis; [docs/SOUND.md](docs/SOUND.md) says what plays when.

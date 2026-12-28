@@ -1,0 +1,20 @@
+// Every recording has a place in the game, and every place has a recording. No browser: this reads the code and the list, it plays nothing.
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import * as Q from '../src/audio/cues.js';
+import { TOWERS, BRICKS, GUNS, SKILLS } from '../src/data/arsenal.js';
+import { FOES, BOSSES, ELITES } from '../src/data/foes.js';
+import { PETS, PACKS } from '../src/data/items.js';
+import { NPCS } from '../src/data/npcs.js';
+import { MAPS, FLOORS } from '../src/data/maps.js';
+const root = new URL('../', import.meta.url), read = (f) => readFileSync(new URL(f, root), 'utf8'), index = JSON.parse(read('assets/sound/index.json')), has = (id, why) => assert.ok(index.cues[id], `${id}: no recording (${why})`);
+const SPARE = ['talk'];   // only a stand-in: everybody in town has a voice of their own
+const files = (d) => readdirSync(new URL(d, root), { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? files(d + f.name + '/') : f.name.endsWith('.js') ? [d + f.name] : []));
+const FAMILIES = { tower: Object.values(Q.TOWER), hand: Object.values(Q.HAND), drop: Object.values(Q.DROP), spit: Object.values(Q.SPIT), step: Object.keys(FLOORS).filter((c) => c !== ' ').map((c) => Q.floorCue(c)[0]), gun: Object.values(GUNS).map((g) => g.sfx), skill: Object.keys(SKILLS), brick: Object.keys(BRICKS).map((k) => 'brick_' + k), foe: Object.keys(FOES).flatMap((k) => ['foe_' + k, 'fall_' + k]), boss: Object.keys(BOSSES).flatMap((k) => ['enter_' + k, 'defeat_' + k]), elite: Object.keys(ELITES).map((k) => 'elite_' + k), pet: Object.keys(PETS).flatMap((k) => ['pet_' + k, 'pet_hit_' + k]), pack: Object.keys(PACKS).map((k) => 'pack_' + k), talk: Object.keys(NPCS).map((k) => 'talk_' + k), warn: [...new Set([...read('src/sim/foes.js').matchAll(/\b([a-z]+): \{ T: [\d.]+, at: /g)].map((m) => 'warn_' + m[1]))], rarity: [0, 1, 2, 3, 4, 5].map((r) => 'r' + r) };
+export default {
+  'every gun, tower, brick, foe, boss, pet, pack and townsperson has a recording'() { for (const k in TOWERS) assert.ok(Q.TOWER[k], 'tower ' + k); for (const [n, L] of Object.entries(FAMILIES)) { assert.ok(L.length > 1, n); for (const id of L) has(id, n); } },
+  'every cue named in the code is in the list'() { let n = 0; for (const f of files('src/')) for (const m of read(f).matchAll(/\b(?:sfx|at|own|by|tw)\(((?:[^,()']|'[^']*'|\([^()]*\))+)/g)) for (const q of m[1].replace(/(?:[!=]==|&&|\bincludes\()\s*'[^']*'|\([^()]*\)/g, '').matchAll(/'([A-Za-z0-9_]+)'(?!\s*(?:\+|===))/g)) { n++; has(q[1], f); } assert.ok(n > 120, 'found ' + n); },
+  'every recording is used somewhere'() { const code = files('src/').filter((f) => !f.endsWith('cues.js')).map(read).join('\n'), fam = new Set(Object.values(FAMILIES).flat()), idle = Object.keys(index.cues).filter((id) => !fam.has(id) && !SPARE.includes(id) && !code.includes(`'${id}'`)); assert.ok(!idle.length, 'never played: ' + idle.join(' ')); },
+  'every map has its tunes and its place, town and title too'() { const L = [Q.tunes('title'), Q.tunes('town', { n: 0 }), Q.tunes('town', { n: 1 })]; for (const map in MAPS) if (map !== 'town') for (const [n, wave] of [['build', 0], ['fight', 1], ['fight', 2], ['boss', 0]]) L.push(Q.tunes(n, { map, wave })); const used = new Set(L.flat()); for (const id of used) assert.ok(index.loops[id], id); assert.deepEqual(Object.keys(index.loops).filter((k) => !used.has(k)), []); for (const id of used) assert.ok(statSync(new URL(`assets/sound/${id}.mp3`, root)).size > 1e5, id); },
+  'every recording lies inside its file, and every stand-in is a sound the game can make'() { const FX = new Set([...read('src/audio/audio.js').matchAll(/\b([A-Za-z0-9]+): \[[\d.]+, \(o, t/g)].map((m) => m[1])); for (const [id, [gap, ...T]] of Object.entries(index.cues)) { assert.ok(gap >= 0 && T.length, id); for (const [k, at, len] of T) assert.ok(index.packs[k] && at >= index.lead && len > 0.02, id); const m = Q.made(id); assert.ok(m === id || FX.has(m), `${id} -> ${m}`); } for (const p of index.packs) assert.ok(statSync(new URL(`assets/sound/fx_${p}.mp3`, root)).size > 1000, p); },
+};

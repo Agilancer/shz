@@ -9,7 +9,8 @@ The game is complete from the first press to wave 300 and beyond:
 - three places, the town of Herrington Hollow, four classes with 16 guns, 24 towers and their trees, 12 pets, 17 kinds of dead and soldiers, 8 bosses, packs, cards, sockets, transmog, quests and bonds
 - one to four people on one screen in any mix of controllers, keyboard halves and touch, and more devices in the same house through `server.js`
 - everybody has a name they chose, a save of their own, and a second copy of it on the host's computer
-- all pictures and sounds are made by code in this repository; nothing is bought, borrowed or downloaded
+- all pictures are made by code in this repository; nothing is bought, borrowed or downloaded
+- 367 sounds, 15 tunes and 4 places to hear come from the owner's sound library, packed into `assets/sound/` ([SOUND.md](SOUND.md)). They were checked by measuring, not by a person listening: levels are the first thing to try with real ears
 
 ## Start here
 

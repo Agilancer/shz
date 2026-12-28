@@ -1,7 +1,7 @@
 import { input } from './core/input.js';
 import { loadPacks } from './art/atlas.js';
 import { loadArt } from './ui/art.js';
-import { wake, sleep, awake, music } from './audio/audio.js';
+import { wake, sleep, awake, music, sfx } from './audio/audio.js';
 import { text } from './core/font.js';
 import { Run } from './run.js';
 import { Town } from './town.js';
@@ -25,7 +25,7 @@ app.tick = (dt) => { app.lan.tick(dt); if (app.many !== (app.scene?.pilots?.leng
 const look = () => ({ gore: opts.gore / 2, numbers: opts.numbers }), RUN = 'shz.run', ready = (s) => { s.app = app; if (s.stage) s.stage.fx.quake = opts.shake; return s; };
 /** A world that plays itself behind the title. */
 async function demo() { const { Bot } = await import('./sim/bot.js'), C = ['soldier', 'engineer', 'ninja', 'sniper'].sort(() => Math.random() - 0.5), maps = ['rooftops', 'suburb', 'mall'], m = maps[(Math.random() * 3) | 0]; try { const r = new Run(C.slice(0, 2).map((c, i) => { const P = newProfile('Rae', c, CLASS_LOOKS[c]); P.opts.col = i; return { dev: { hit: {}, st: {}, kind: 'none' }, P }; }), { map: m, diff: 'easy', wave: 8, seed: (Math.random() * 1e6) | 0, look: look() }); r.quiet = true; const B = r.world.players.map((p) => new Bot(p.i)); r.drive = (I, dt) => B.forEach((b, i) => { I[i] = b.think(r.world, dt); }); for (let i = 0; i < 60 * 9; i++) { r.world.step(Object.fromEntries(B.map((b, k) => [k, b.think(r.world, 1 / 60)])), 1 / 60); } r.world.timer = Math.min(r.world.timer, 4); return r; } catch (e) { console.warn('demo', e.message); return null; } }
-app.title = async () => { app.lan.stop(); for (const d of input.devices) d.taken = false; app.people = null; const T = new Title(app); app.set(T); music('town'); T.demo = await demo(); };
+app.title = async () => { app.lan.stop(); for (const d of input.devices) d.taken = false; app.people = null; const T = new Title(app); app.set(T); music('title'); T.demo = await demo(); };
 app.start = (people) => { const L = app.lan.offers, T = app.scene; if (L.length && T.seats) { for (const s of T.seats) s.go = false; T.pilots = people; T.overlay = new Choose(app, people, L); return; } app.begin(people); };
 /** Our own game. Others in the house may join it, unless somebody else is the host on this very server. */
 app.begin = (people, alone) => { people.forEach((q, i) => { q.P.opts.col = i; }); app.people = people; app.home(); if (!alone) app.lan.host(people.map((q) => q.P.name).join(' and ')); };
@@ -34,8 +34,8 @@ app.visitAt = (offer, people) => { people.forEach((q, i) => { q.P.opts.col = i; 
 app.visit = (L, o) => { app.people = L; const r = ready(o.map === 'town' ? new Town(L, app, { ...o, look: look() }) : new Run(L, { ...o, look: look() })); app.set(r); return r; };
 app.leave = () => { if (app.scene?.pilots?.length && app.scene.bank) app.scene.bank(true); app.title(); };
 app.joined = (dev, P) => { if (app.guest) app.lan.add(dev, P); else { app.scene.add(dev, P); app.lan.tell(); } };
-app.home = () => { const L = app.scene?.pilots?.length ? app.scene.pilots.map((t) => ({ dev: t.dev, P: t.P })) : app.people; if (app.scene?.bank && !app.scene.world.isTown) { app.scene.bank(true); } for (const q of L) if (app.scene && !app.scene.world?.isTown && q.P.brew && app.scene.world) q.P.brew = null; app.people = L; const G = app.lan.people(); app.set(ready(new Town([...L, ...G], app, { look: look() }))); };
-app.run = (o) => { const L = app.scene?.pilots?.length ? app.scene.pilots.map((t) => ({ dev: t.dev, P: t.P })) : app.people; app.people = L; app.last = { ...o, seed: o.seed || (Math.random() * 1e9) | 0 }; const r = ready(new Run([...L, ...app.lan.people()], { fly: 1, ...app.last, look: look() })); r.keep = () => { try { const S = r.world.saved || null; if (S) localStorage.setItem(RUN, JSON.stringify(S)); } catch { /* no room */ } }; app.set(r); };
+app.home = () => { if (app.scene?.world) sfx('return_town'); const L = app.scene?.pilots?.length ? app.scene.pilots.map((t) => ({ dev: t.dev, P: t.P })) : app.people; if (app.scene?.bank && !app.scene.world.isTown) { app.scene.bank(true); } for (const q of L) if (app.scene && !app.scene.world?.isTown && q.P.brew && app.scene.world) q.P.brew = null; app.people = L; const G = app.lan.people(); app.set(ready(new Town([...L, ...G], app, { look: look() }))); };
+app.run = (o) => { sfx(o.save ? 'load' : 'run_start', { top: 1 }); const L = app.scene?.pilots?.length ? app.scene.pilots.map((t) => ({ dev: t.dev, P: t.P })) : app.people; app.people = L; app.last = { ...o, seed: o.seed || (Math.random() * 1e9) | 0 }; const r = ready(new Run([...L, ...app.lan.people()], { fly: 1, ...app.last, look: look() })); r.keep = () => { try { const S = r.world.saved || null; if (S) localStorage.setItem(RUN, JSON.stringify(S)); if (S && S.wave !== r.kept) { r.kept = S.wave; sfx('save', { v: 0.4, wait: 1.6 }); } } catch { /* no room */ } }; app.set(r); };
 /** From the last cleared wave, or from the start. */
 app.again = () => { const S = app.scene.world.saved; app.run(S ? { ...app.last, save: S, map: S.map, diff: S.diff, seed: S.seed, stash: S.stashAt } : app.last); };
 app.savedRun = () => { try { return JSON.parse(localStorage.getItem(RUN) || 'null'); } catch { return null; } };

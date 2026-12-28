@@ -4,6 +4,7 @@ import { Caster, Mirror, RATE, VERSION } from './sync.js';
 import { shelf, specOf, mend } from '../meta/profile.js';
 import { CLASSES } from '../data/arsenal.js';
 import { MAPS } from '../data/maps.js';
+import { sfx } from '../audio/audio.js';
 const HERE = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname), TOKEN = (() => { try { return (sessionStorage.shzdev ||= Math.random().toString(36).slice(2)); } catch { return Math.random().toString(36).slice(2); } })();
 const SAY = { full: 'Four people are playing already', old: 'The two games are not the same version: update both and reload', twice: 'is playing already', soon: 'They are not ready yet. Try again in a moment' };
 export class Lan {
@@ -26,7 +27,7 @@ export class Lan {
   stop() { const w = this.ws; this.role = null; this.ws = null; this.guests.clear(); this.app.notice = this.app.notice || ''; if (w) { w.onclose = null; w.close(); } clearTimeout(this.timer); }
   // ---- the host ----
   host(who) {
-    if (!this.on || this.role) return; this.role = 'host'; this.moved(this.app.scene); const ws = this.open('host', location.host, '&who=' + encodeURIComponent(who)); ws.onopen = () => this.tell(); ws.onmessage = (e) => { try { this.heard(e.data); } catch (x) { console.warn('guest message', x.message); } };
+    if (!this.on || this.role) return; this.role = 'host'; this.moved(this.app.scene); const ws = this.open('host', location.host, '&who=' + encodeURIComponent(who)); ws.onopen = () => { this.tell(); sfx('lan_host', { v: 0.5 }); }; ws.onmessage = (e) => { try { this.heard(e.data); } catch (x) { console.warn('guest message', x.message); } };
     ws.onclose = () => { if (this.ws !== ws || this.role !== 'host') return; for (const g of [...this.guests.values()]) this.leave(g.id); this.role = null; this.ws = null; if (!this.busy) this.timer = setTimeout(() => { if (!this.role && this.app.scene?.world && !this.app.scene.quiet) this.host(who); }, 3000); };
   }
   tell() { const s = this.app.scene, w = s?.world; if (this.role === 'host' && w) this.send('#' + JSON.stringify({ who: s.pilots.map((t) => t.P.name).join(' and ').slice(0, 40), place: MAPS[w.mapId]?.name || w.mapId, n: w.players.filter((p) => p.on).length })); }
@@ -40,7 +41,7 @@ export class Lan {
   seat(g, spec) { const w = this.app.scene.world, on = w.players.filter((p) => p.on); if (!CLASSES[spec?.cls]) return SAY.old; if (on.length > 3) return SAY.full; if (on.some((p) => p.spec.id === spec.id)) return `${spec.name} ${SAY.twice}`; const used = on.map((p) => p.col), old = w.players.find((p) => !p.on && p.spec.id === spec.id); spec.col = old && !used.includes(old.col) ? old.col : ([spec.col, 0, 1, 2, 3].find((c) => c >= 0 && c < 4 && !used.includes(c)) ?? 0); const p = w.join(spec); p.col = p.spec.col = spec.col; g.slots.push(p.i); return p.i; }
   hi(id, m) {
     const s = this.app.scene, w = s?.world; if (m.v !== VERSION) return this.to(id, { t: 'no', why: SAY.old }); if (!w || s.quiet || !s.pilots?.length) return this.to(id, { t: 'no', why: SAY.soon }); for (const g of [...this.guests.values()]) if (g.dev === m.dev) this.leave(g.id); const L = m.people || []; if (w.players.filter((p) => p.on).length + L.length > 4) return this.to(id, { t: 'no', why: SAY.full }); const g = { id, dev: m.dev, slots: [], in: {}, q: 0 }; for (const q of L) { const r = this.seat(g, q); if (typeof r === 'string') { for (const i of g.slots) w.act(i, { c: 'leave' }); return this.to(id, { t: 'no', why: r }); } }
-    this.guests.set(id, g); this.show(g); s.shared = true; for (const t of s.pilots) t.say(`${L.map((q) => q.name).join(' and ')} joined!`, '#a8ff3f'); this.tell();
+    this.guests.set(id, g); sfx('lan_link', { top: 1 }); this.show(g); s.shared = true; for (const t of s.pilots) t.say(`${L.map((q) => q.name).join(' and ')} joined!`, '#a8ff3f'); this.tell();
   }
   /** Tell one guest what world they are in. The next message carries everything. */
   show(g) { const s = this.app.scene, w = s.world; this.to(g.id, { t: 'w', rid: s.rid, who: s.pilots[0]?.P.name, map: w.mapId, diff: w.diff, seed: w.seed, stash: w.stashAt < 0 ? undefined : w.stashAt, wave: s.o.wave || 1, specs: w.players.map((p) => ({ ...p.spec, col: p.col })), on: w.players.map((p) => p.on), slots: g.slots, over: w.phase === 'over' }); this.caster.reset(); }
@@ -59,14 +60,14 @@ export class Lan {
   call() {
     const old = this.app.scene; if (old?.world?.remote && old.pilots.length) this.L = old.pilots.map((t) => ({ dev: t.dev, P: t.P }));
     const ws = this.open('guest', this.at); ws.onopen = () => this.send({ t: 'hi', v: VERSION, dev: TOKEN, people: this.L.map((q) => ({ ...specOf(q.P), col: q.P.opts.col })) }); ws.onmessage = (e) => { if (this.ws === ws) this.got(e.data); };
-    ws.onclose = () => { if (this.ws !== ws || this.role !== 'guest') return; this.ws = null; if (++this.tries > 12) return this.end('The connection is gone'); this.off = true; this.timer = setTimeout(() => this.role === 'guest' && this.call(), Math.min(2500, 400 * this.tries)); };
+    ws.onclose = () => { if (this.ws !== ws || this.role !== 'guest') return; this.ws = null; if (++this.tries > 12) return this.end('The connection is gone'); if (!this.off) sfx('timeout', { top: 1 }); this.off = true; this.timer = setTimeout(() => this.role === 'guest' && this.call(), Math.min(2500, 400 * this.tries)); };
   }
-  end(why) { const A = this.app; if (A.scene?.pilots?.length && A.scene.world?.remote) A.scene.bank(true); this.stop(); this.off = false; A.notice = why; A.title(); }
+  end(why) { const A = this.app; if (A.scene?.pilots?.length && A.scene.world?.remote) A.scene.bank(true); this.stop(); this.off = false; A.notice = why; sfx('lan_fail', { top: 1 }); A.title(); }
   got(t) {
     if (t === '!gone') return this.end(`${this.with || 'The host'} has stopped playing`); if (t === '!full') return this.end('Too many screens are connected'); const m = JSON.parse(t), s = this.app.scene; if (m.t === 's') { if (this.world) this.world.apply(m, performance.now() / 1000); return; } if (m.t === 'w') return this.enter(m); if (m.t === 'no') { if (m.soft) { this.joining = null; s.pilots?.[0]?.say(m.why, '#ff9a8a'); return; } return this.end(m.why); } if (m.t === 'slot') this.slot = m;
   }
   enter(m) {
-    const A = this.app, old = A.scene; if (old?.world?.remote && old.pilots.length) { old.bank(true); this.L = old.pilots.map((t) => ({ dev: t.dev, P: t.P })); if (!old.world.isTown && m.map === 'town') for (const q of this.L) q.P.brew = null; } this.tries = 0; this.off = false; this.with = m.who || this.with; this.joining = this.slot = null;
+    const A = this.app, old = A.scene; if (old?.world?.remote && old.pilots.length) { old.bank(true); this.L = old.pilots.map((t) => ({ dev: t.dev, P: t.P })); if (!old.world.isTown && m.map === 'town') for (const q of this.L) q.P.brew = null; } if (!old?.world?.remote || this.off) sfx('lan_link', { top: 1 }); this.tries = 0; this.off = false; this.with = m.who || this.with; this.joining = this.slot = null;
     const w = new Mirror(m, m.slots, (o) => this.send(o)); w.players.forEach((p, i) => { p.on = m.on[i]; p.col = p.spec.col; }); this.world = w; this.out = {}; const r = A.visit(this.L, { world: w, slots: m.slots, rid: m.rid, map: m.map, diff: m.diff, wave: m.wave }); r.net = this.visiting; r.over = m.over; this.L.forEach((q, k) => { q.P.opts.col = w.players[m.slots[k]]?.col ?? k; this.send({ t: 'c', i: m.slots[k], c: { c: 'respec', spec: { ...specOf(q.P), col: q.P.opts.col } } }); });
   }
   /** Somebody at a guest's screen picks up another controller. */
