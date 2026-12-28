@@ -189,3 +189,17 @@ Bought from people in town with **Hollow Bucks**; also from bosses, levels, ques
 | HELL | x3 | x2 | x3.5 |
 
 More players: more and tougher enemies, better drops, one shared stockpile.
+
+**How hard it is meant to be.** Measured with `tools/balance.mjs`, where bots play real profiles. A brand-new hero alone, who builds sensibly, comes about this far:
+
+| | First hurt | The stockpile falls |
+|---|---|---|
+| Easy (even with a clumsy player) | wave 10 to 30 | after wave 50 |
+| Normal | wave 12 to 20 | wave 24 to 60 |
+| Hard | wave 3 to 14 | wave 14 to 22 |
+| HELL | wave 3 to 13 | wave 10 to 17 |
+
+- Ordinary dead wear the stockpile down bit by bit. A boss at the stockpile is an emergency with time to act, not an instant end.
+- A tower level is worth a little less than it costs, so many towers of different kinds beat one big one.
+- No tower should do more than about half of a class's damage. `node tools/balance.mjs towers` shows share of damage against share of money.
+- **Fury.** Whoever is kept from the stockpile much longer than the walk takes glows red, shrugs off stuns, pulls and roadblocks, stops healing and speeds up. So no wave lasts for ever, however good the crowd control.

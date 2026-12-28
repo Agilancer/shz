@@ -13,7 +13,7 @@ export function hurt(w, f, dmg, o = {}) {
   if (pl?.flags.gambler) dmg *= w.R.f() * 2.6;
   f.hp -= dmg; f.hitT = 0.1; if (!o.quiet || dmg > f.max * 0.05) ev(w, 'dmg', f.id, Math.round(f.x), Math.round(f.y - f.r * 1.6), dmg, o.crit ? 1 : 0, o.el || '');
   if (o.t) { o.t.done = (o.t.done || 0) + dmg; const own = w.players[o.t.own]; if (own) own.dealt += dmg; } else if (pl) pl.dealt += dmg;
-  if (o.knock && !f.heavy) { const a = o.x !== undefined ? Math.atan2(f.y - o.y, f.x - o.x) : 0, k = o.knock / (f.boss ? 30 : 1 + f.r / 14); f.kx += Math.cos(a) * k * 5; f.ky += Math.sin(a) * k * 5; }
+  if (o.knock && !f.heavy) { const a = o.x !== undefined ? Math.atan2(f.y - o.y, f.x - o.x) : 0, k = o.knock * (1 - (f.fury || 0)) / (f.boss ? 30 : 1 + f.r / 14); f.kx += Math.cos(a) * k * 5; f.ky += Math.sin(a) * k * 5; }
   const exec = o.t ? (o.t.X?.exec || 0) + (o.t.S.exec || 0) : pl ? (pl.S.exec || 0) + (pl.flags.executioner ? 0.08 : 0) : 0; if (f.hp > 0 && exec && !f.boss && f.hp < f.max * exec) { f.hp = 0; ev(w, 'exec', f.x, f.y); }
   if (f.hp <= POP) kill(w, f, { ...o, over: -f.hp, dmg }); return dmg;
 }
@@ -97,7 +97,7 @@ export function arc(w, from, n, dmg, reach, o = {}) { const seen = [from.id], pt
 export function stepZones(w, dt) {
   for (const z of w.zones) {
     z.t -= dt; if (z.vx || z.vy) { z.x += z.vx * dt; z.y += z.vy * dt; } z.tick -= dt; const T = z.tw;
-    if (z.k === 'vortex') { const P = (z.pull || 90) * dt; w.near.each(z.x, z.y, z.r, (f) => { const dx = z.x - f.x, dy = z.y - f.y, d = Math.hypot(dx, dy); if (d > 6) { const k = P * (f.boss ? 0.12 : f.heavy ? 0.4 : 1) / d; f.x += dx * k - dy * k * 0.5; f.y += dy * k + dx * k * 0.5; f.held = 0.1; } }); if (z.t <= 0 && z.boom) blast(w, z.x, z.y, z.r * 0.8, z.boom, { p: z.p, t: T, el: 'void', pic: 'void' }); }
+    if (z.k === 'vortex') { const P = (z.pull || 90) * dt; w.near.each(z.x, z.y, z.r, (f) => { const dx = z.x - f.x, dy = z.y - f.y, d = Math.hypot(dx, dy); if (d > 6) { const k = P * (1 - (f.fury || 0)) * (f.boss ? 0.12 : f.heavy ? 0.4 : 1) / d; f.x += dx * k - dy * k * 0.5; f.y += dy * k + dx * k * 0.5; f.held = 0.1; } }); if (z.t <= 0 && z.boom) blast(w, z.x, z.y, z.r * 0.8, z.boom, { p: z.p, t: T, el: 'void', pic: 'void' }); }
     if (z.tick <= 0) { z.tick = 0.4; if (z.foe) { if (z.dmg) for (const p of w.players) if (!p.down && Math.hypot(p.x - z.x, p.y - z.y) < z.r + 4) hitPlayer(w, p, z.dmg * 0.4, null); } else w.near.each(z.x, z.y, z.r, (f) => { if (f.F.move === 'fly' && z.k !== 'cloud') return; if (z.slow) slow(f, z.slow, 0.6); if (z.dmg) { hurt(w, f, z.dmg * 0.4, { p: z.p, t: T, el: z.el, quiet: 1 }); if (!f.dead && z.el) apply(w, f, z.el, z.dmg, T ? T.S : w.players[z.p]?.S, { p: z.p, t: T }); } if (z.mark) mark(f, z.mark, 1); if (z.chill) chill(w, f, z.chill, { p: z.p, t: T }); }); }
   } w.zones = w.zones.filter((z) => z.t > 0);
 }
@@ -106,7 +106,9 @@ export function stepMines(w, dt) { for (const m of w.mines) { m.t -= dt; m.arm -
 export function stepBody(w, f, dt) {
   f.hitT -= dt; f.block -= dt; f.stunCd -= dt; if (f.burn > 0) { f.burn -= dt; f.burnTk = (f.burnTk || 0) - dt; if (f.burnTk <= 0) { f.burnTk = 0.5; const by = f.burnBy || {}; hurt(w, f, f.burnD * 0.5, { p: by.p ?? -1, t: by.t, el: 'fire', quiet: 1 }); if (f.dead) return 0; const pl = w.players[by.p]; if (pl?.flags.pyre) w.near.each(f.x, f.y, f.r + 6, (g) => { if (g !== f && !(g.burn > 0)) { g.burn = 2.5; g.burnD = f.burnD * 0.8; g.burnBy = by; } }); } if (f.burn <= 0) f.burnD = 0; }
   if (f.poison > 0) { f.poison -= dt; f.poisTk = (f.poisTk || 0) - dt; if (f.poisTk <= 0) { f.poisTk = 0.5; const by = f.poisonBy || {}; hurt(w, f, f.poisonD * 0.5, { p: by.p ?? -1, t: by.t, el: 'poison', quiet: 1 }); if (f.dead) return 0; } if (f.poison <= 0) f.poisonD = 0; }
-  if (f.mark && (f.mark.t -= dt) <= 0) f.mark = null; if (f.bounty && (f.bountyT -= dt) <= 0) f.bounty = 0; if (f.ward > 0) f.ward -= dt; if (f.haste > 0) f.haste -= dt; f.held -= dt; if (f.regen && f.hp < f.max) f.hp = Math.min(f.max, f.hp + f.max * f.regen * dt);
-  if (f.frozen > 0) { f.frozen -= dt; return 0; } if (f.stun > 0) { f.stun -= dt; return 0; } let v = 1; if (f.chill > 0) { f.chillT -= dt; if (f.chillT < 0) f.chill = Math.max(0, f.chill - dt * 0.5); v *= 1 - f.chill * 0.5; } if (f.slowT > 0) { f.slowT -= dt; v *= 1 - Math.min(0.75, f.slowK); } if (f.haste > 0) v *= 1 + f.hasteK; return v;
+  if (f.mark && (f.mark.t -= dt) <= 0) f.mark = null; if (f.bounty && (f.bountyT -= dt) <= 0) f.bounty = 0; if (f.ward > 0) f.ward -= dt; if (f.haste > 0) f.haste -= dt; f.held -= dt; if (f.regen && f.hp < f.max) f.hp = Math.min(f.max, f.hp + f.max * f.regen * (1 - (f.fury || 0)) * dt);
+  // Whoever has been kept from the stockpile much longer than the walk takes runs out of patience: control stops working, wounds stop closing, legs get faster. No wave lasts for ever.
+  const fy = f.age > f.due ? Math.min(1, (f.age - f.due) / 40) : 0; if (fy > 0.4 && !(f.fury > 0.4)) ev(w, 'fury', f.id, Math.round(f.x), Math.round(f.y - f.r * 4), f.boss ? 1 : 0); f.fury = fy; if (fy) { f.frozen -= dt * 3 * fy; f.stun -= dt * 3 * fy; }
+  if (f.frozen > 0) { f.frozen -= dt; return 0; } if (f.stun > 0) { f.stun -= dt; return 0; } let v = 1; if (f.chill > 0) { f.chillT -= dt; if (f.chillT < 0) f.chill = Math.max(0, f.chill - dt * 0.5); v *= 1 - f.chill * 0.5; } if (f.slowT > 0) { f.slowT -= dt; v *= 1 - Math.min(0.75, f.slowK); } if (f.haste > 0) v *= 1 + f.hasteK; return fy ? (v + (1 - v) * fy) * (1 + 0.7 * fy) : v;
 }
 export { TILE, FOES };
