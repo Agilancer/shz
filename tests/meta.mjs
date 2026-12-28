@@ -1,5 +1,6 @@
 // Profiles: packs, gear, trees, decks, saving. Run by tests/run.mjs.
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import * as M from '../src/meta/profile.js';
 import { PACK_IDS, SLOTS, gemSlots } from '../src/data/items.js';
 import { CLASS_TREES } from '../src/data/trees.js';
@@ -15,4 +16,5 @@ export default {
   'winnings are banked once'() { const P = M.newProfile('Ada', 'soldier', {}), w = new World({ map: 'suburb', diff: 'easy', wave: 1, seed: 3, specs: [M.specOf(P)] }), seen = {}; w.players[0].gain.xp = 500; w.players[0].gain.bucks = 40.6; w.players[0].gain.packs.push('gem'); w.players[0].gain.txp.gatling = 100; const b = P.bucks, o = M.bank(P, w.players[0], seen, w); assert(o.lv > 0); assert.equal(P.bucks, b + 40); const again = M.bank(P, w.players[0], seen, w); assert.equal(again.lv + again.bucks + again.packs.length, 0); assert.equal(P.packs.at(-1), 'gem'); },
   'daily quests change with the day and pay once'() { const P = M.newProfile('Ada', 'soldier', {}); assert(M.daily(P, '2026-01-01')); assert.equal(P.q.length, 3); const q = P.q[0]; q.v = q.n; const b = P.bucks; assert.equal(M.claim(P, 0), q.pay); assert.equal(M.claim(P, 0), 0); assert.equal(P.bucks, b + q.pay); },
   'a run can be saved and taken up again'() { const P = M.newProfile('Ada', 'soldier', {}), w = new World({ map: 'mall', diff: 'normal', wave: 3, seed: 9, specs: [M.specOf(P)] }); let n = 0; for (let y = 5; y < 40 && n < 3; y++) for (let x = 14; x < 50 && n < 3; x++) if (w.act(0, { c: 'place', x, y, r: 0 }).ok) n++; assert.equal(n, 3); const c = w.blocks[0].cells[0]; w.players[0].cash = 500; assert(w.act(0, { c: 'tower', k: 'gatling', x: c[0], y: c[1] }).ok); const S = JSON.parse(JSON.stringify(w.save())), v = new World({ map: 'mall', diff: 'normal', seed: S.seed, stash: S.stashAt, specs: [M.specOf(P)], save: S }); assert.equal(v.blocks.length, 3); assert.equal(v.towers.length, 1); assert.equal(v.players[0].cash, w.players[0].cash); assert.equal(v.players[0].deck.hand.length, w.players[0].deck.hand.length); assert.equal(v.next.w, w.next.w); for (let i = 0; i < 300; i++) v.step([{}], DT); },
+  'every picture has a name of its own'() { const by = {}; for (const f of readdirSync(new URL('../assets/', import.meta.url)).filter((n) => n.endsWith('.json'))) for (const k in JSON.parse(readFileSync(new URL('../assets/' + f, import.meta.url), 'utf8')).kinds) { assert(!by[k], `"${k}" is in ${by[k]} and ${f}`); by[k] = f; } assert(Object.keys(by).length > 700); },
 };

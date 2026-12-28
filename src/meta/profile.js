@@ -6,17 +6,17 @@ import { CLASS_TREES, TOWER_TREES, treeGives, removable } from '../data/trees.js
 import { SLOTS, makeItem, modsOf, extrasOf, maxLv, lvCost, sellFor, ENCH, PACKS, BRICK_NEED, gemSlots, openPack } from '../data/items.js';
 import { add } from '../data/stats.js';
 import { BREWS } from '../data/npcs.js';
-import { RNG, uid, today, clamp } from '../core/util.js';
+import { RNG, uid, today, clamp, cleanName } from '../core/util.js';
 const KEY = 'shz.v1', store = typeof localStorage !== 'undefined' ? localStorage : { getItem: () => null, setItem() {}, removeItem() {} };
 export const needXp = (lv) => Math.round(70 * Math.pow(lv, 1.45) + 40 * lv), needTxp = (lv) => Math.round(24 * Math.pow(lv, 1.35) + 12 * lv), needBond = (lv) => 6 + lv * 5;
 export const LEVEL_CAP = 200, INV_MAX = 400;
 const freshClass = () => ({ xp: 0, lv: 1, tree: [], guns: [null, null, null, null] });
 export function newProfile(name, cls, look) {
-  const R = new RNG(Date.now() >>> 0), P = { v: 1, id: uid(), name: name || 'Player', cls: cls || 'soldier', seed: R.int(1, 1e9), made: today(), look, classes: {}, inv: [], eq: { helm: null, chest: null, arms: null, feet: null, cape: null, back: null, pet: null }, wear: {}, ward: { helm: [], chest: [], arms: [], feet: [], cape: [], back: [], legs: ['jeans', 'cargo', 'skirt'] }, dyes: ['denim', 'char', 'crimson', 'olive', 'sun', 'magenta', 'cyan', 'snow'], bucks: 260, dust: 0, packs: ['mason', 'arms', 'threads'], deck: [], decks: {}, towers: {}, bricks: {}, album: {}, best: {}, unl: {}, bonds: {}, petBond: 0, pity: 0, q: null, day: '', run: null, stats: { kills: 0, waves: 0, bosses: 0, packs: 0, shakes: 0, runs: 0, time: 0 }, seen: {}, opts: {} };
+  const R = new RNG(Date.now() >>> 0), P = { v: 1, id: uid(), name: cleanName(name) || 'Nobody', cls: cls || 'soldier', seed: R.int(1, 1e9), made: today(), look, classes: {}, inv: [], eq: { helm: null, chest: null, arms: null, feet: null, cape: null, back: null, pet: null }, wear: {}, ward: { helm: [], chest: [], arms: [], feet: [], cape: [], back: [], legs: ['jeans', 'cargo', 'skirt'] }, dyes: ['denim', 'char', 'crimson', 'olive', 'sun', 'magenta', 'cyan', 'snow'], bucks: 260, dust: 0, packs: ['mason', 'arms', 'threads'], deck: [], decks: {}, towers: {}, bricks: {}, album: {}, best: {}, unl: {}, bonds: {}, petBond: 0, pity: 0, q: null, day: '', run: null, stats: { kills: 0, waves: 0, bosses: 0, packs: 0, shakes: 0, runs: 0, time: 0 }, seen: {}, opts: {} };
   for (const c in CLASSES) P.classes[c] = freshClass(); STARTER.forEach((s) => { const it = makeItem(R, 'shape', { r: 0, id: s }); it.b = 'brick'; delete it.p; delete it.f; it.n = 0; P.inv.push(it); P.deck.push(it.u); }); return P;
 }
 /** Bring an older or foreign profile up to date; missing parts are filled in, nothing is thrown away. */
-export function mend(P) { const N = newProfile(P.name, P.cls, P.look); for (const k in N) if (P[k] === undefined) P[k] = N[k]; for (const c in CLASSES) P.classes[c] ??= freshClass(); for (const k in N.stats) P.stats[k] ??= 0; for (const k in N.ward) P.ward[k] ??= []; const ids = new Set(P.inv.map((i) => i.u)); P.deck = P.deck.filter((u) => ids.has(u)); fillDeck(P); return P; }
+export function mend(P) { const N = newProfile(P.name, P.cls, P.look); P.name = N.name; for (const k in N) if (P[k] === undefined) P[k] = N[k]; for (const c in CLASSES) P.classes[c] ??= freshClass(); for (const k in N.stats) P.stats[k] ??= 0; for (const k in N.ward) P.ward[k] ??= []; const ids = new Set(P.inv.map((i) => i.u)); P.deck = P.deck.filter((u) => ids.has(u)); fillDeck(P); return P; }
 export const item = (P, u) => P.inv.find((i) => i.u === u) || null;
 export function fillDeck(P) { const inDeck = new Set(P.deck); for (const it of P.inv) { if (P.deck.length >= DECK) break; if (it.k === 'shape' && !inDeck.has(it.u)) { P.deck.push(it.u); inDeck.add(it.u); } } P.deck.length = Math.min(DECK, P.deck.length); }
 // ---- shelves: all the profiles on this device ----

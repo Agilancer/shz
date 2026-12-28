@@ -169,8 +169,9 @@ Bought from people in town with **Hollow Bucks**; also from bosses, levels, ques
 
 ## 8. Growth
 
-- **Player level** → skill points for the class tree (about 180 nodes in eight branches with keystones that change the rules, shape nodes and shape bans).
-- **Tower levels** → points for that tower's own tree (about 30 nodes).
+- **Names.** Everybody says what they are called before anything else, and may change it later from the pause menu.
+- **Player level** → skill points for the class tree (about 200 nodes in eight branches with keystones that change the rules, shape nodes and shape bans).
+- **Tower levels** → points for that tower's own tree (31 nodes).
 - **Weapons, armour and pets** by combining and money. **Bond level** between two players. **Collection album** with rewards. **Quests** each day.
 
 ## 9. Maps
@@ -189,3 +190,17 @@ Bought from people in town with **Hollow Bucks**; also from bosses, levels, ques
 | HELL | x3 | x2 | x3.5 |
 
 More players: more and tougher enemies, better drops, one shared stockpile.
+
+**How hard it is meant to be.** Measured with `tools/balance.mjs`, where bots play real profiles. A brand-new hero alone, who builds sensibly, comes about this far:
+
+| | First hurt | The stockpile falls |
+|---|---|---|
+| Easy (even with a clumsy player) | wave 10 to 30 | after wave 50 |
+| Normal | wave 12 to 20 | wave 24 to 60 |
+| Hard | wave 3 to 14 | wave 14 to 22 |
+| HELL | wave 3 to 13 | wave 10 to 17 |
+
+- Ordinary dead wear the stockpile down bit by bit. A boss at the stockpile is an emergency with time to act, not an instant end.
+- A tower level is worth a little less than it costs, so many towers of different kinds beat one big one.
+- No tower should do more than about half of a class's damage. `node tools/balance.mjs towers` shows share of damage against share of money.
+- **Fury.** Whoever is kept from the stockpile much longer than the walk takes glows red, shrugs off stuns, pulls and roadblocks, stops healing and speeds up. So no wave lasts for ever, however good the crowd control.

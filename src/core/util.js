@@ -41,6 +41,9 @@ export function fmt(n) {
   return (v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : String(Math.floor(v))) + u[i];
 }
 export const pct = (v) => `${v >= 0 ? '+' : ''}${Math.round(v * 1000) / 10}%`;
+export const NAME_MAX = 12;
+/** A name as our lettering can write it: accents go, odd signs go, never longer than fits. Empty when nothing is left. */
+export const cleanName = (s) => String(s ?? '').replace(/ß/g, 'ss').replace(/[øØ]/g, (c) => (c === 'ø' ? 'o' : 'O')).replace(/[łŁ]/g, (c) => (c === 'ł' ? 'l' : 'L')).replace(/æ/g, 'ae').replace(/Æ/g, 'Ae').replace(/[\u2018\u2019]/g, '\'').normalize('NFD').replace(/[^ -~]/g, '').replace(/ +/g, ' ').trim().slice(0, NAME_MAX).trim();
 export const uid = () => Date.now().toString(36) + Math.floor(Math.random() * 1679616).toString(36).padStart(4, '0');
 export const ease = {
   out: (k) => 1 - Math.pow(1 - k, 3), in: (k) => k * k * k,
