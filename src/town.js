@@ -1,4 +1,4 @@
-// Herrington Hollow, forty years on: everybody walks about on one screen, talks to whom they like, and shops in their own corner.
+// Herrington Hollow, today: everybody walks about on one screen, talks to whom they like, and shops in their own corner.
 import { Run } from './run.js';
 import { NPCS, CHATS } from './data/npcs.js';
 import { MAPS } from './data/maps.js';
