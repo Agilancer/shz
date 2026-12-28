@@ -163,6 +163,7 @@ Bought from people in town with **Hollow Bucks**; also from bosses, levels, ques
 | Black Bag | Malakor | anything, better odds, limited stock |
 
 - **Weapon cards** have a level, stats and up to three sockets for **gems** and one **enchantment**, all removable.
+- **DPS**: every weapon shows its damage a second in *these* hands (level, clothes, skills and pet counted): damage x shots x rate x average criticals, one target, all shots landing. Blasts, chains, burns and poison are left out, and so is training bought during a run. A card in the bag, pointed at or tapped, is set beside the one carried in that place (or the standard gun). `dps()` in `src/sim/players.js` uses the same numbers the guns fire with.
 - **Combine**: feed copies or spares to a card to raise its stars; three of one rarity fuse into one of the next at Homunculus's bench; money levels cards.
 - **Armour** changes how you look. Every piece ever owned joins the **wardrobe**: wear the stats of one and the look of another.
 - **Pets** follow, fight, fetch coins and give a bonus. They level and grow twice.
