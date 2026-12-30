@@ -24,7 +24,9 @@ The game is complete from the first press to wave 300 and beyond:
 
 These came from the people the game is for. Do not undo them without asking.
 
-- Block shapes are **cards from a deck of 25** that people build themselves. When all are drawn, the deck is shuffled and starts again. Pieces turn before they are laid.
+- Block shapes are **cards from a deck of 25** that people build themselves. Five come up every round and may be laid in any order; what is left goes back. When all 25 have been, the deck is shuffled. **There is no ammo**, and every gun does the same damage a second to whoever it aims at (`GUN_DPS` in `src/data/arsenal.js`). Pieces turn before they are laid.
+- The **secret handshake** warns both players in big letters and counts 3, 2, 1 before the first move (`WARN`, `COUNT` in `src/sim/players.js`).
+- **One hosts, the other joins**, on the local network only. Everybody keeps their hero on their own computer and can back it up to a file.
 - A piece may be laid **over** blocks that are there. Towers on them stay as they are.
 - People **hop** onto and off blocks and **walk through** towers, which go see-through when somebody is behind them.
 - The dead can never be shut out, and never hurt a block or a tower.

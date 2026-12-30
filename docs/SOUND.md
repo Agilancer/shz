@@ -29,7 +29,7 @@ library's own notes there are no samples, songs or voices of anybody else in it,
 | Title | `title` |
 | Herrington Hollow | `town_01` and `town_02` by turns, over `amb_town` |
 | A map | `<map>_build`; `<map>_fight_a` on odd waves, `_fight_b` on even ones; `<map>_boss` while a boss is about; `amb_<map>` underneath |
-| A gun | its `sfx` in `data/arsenal.js`; the ninja's Dragon Breath is `dragonlauncher`; an empty one `empty`, filled again `reload` |
+| A gun | its `sfx` in `data/arsenal.js`; the ninja's Dragon Breath is `dragonlauncher`. `empty` and `reload` were recorded when there was still ammo and wait for another use |
 | A tower | `TOWER` in `cues.js`; a new body or a star: `stars` after `up` |
 | A block | `place`, then `brick_<what it is made of>`; shut the way: `path_sealed`; opened it a good deal: `path_open` |
 | The dead | `foe_<kind>` now and then, `fall_<kind>` when they drop, `shatter` when frozen, `elite_<trait>` the first time one shows up |

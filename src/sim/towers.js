@@ -91,7 +91,8 @@ const AI = {
   sat(w, t, dt) { if (!ready(t, dt)) return; const ex = t.D.exec + (t.X.exec || 0) + t.lv * 0.004; let best = null, bv = 9; for (const f of w.foes) { if (f.dead) continue; const v = f.hp / f.max - (f.boss ? 0.3 : 0); if (v < bv) { bv = v; best = f; } } if (!best || (best.hp >= best.max && !best.boss && w.foes.length > 1 && t.cd > -1.5)) return; again(w, t); fired(w, t); const f = best; ev(w, 'sat', Math.round(f.x), Math.round(f.y)); const kills = !f.boss && f.hp < f.max * ex; if (t.X.splash) blast(w, f.x, f.y, t.X.splash * t.area, t.dmg * 0.6, { p: t.own, t, el: 'void', pic: 'void' }); if (!f.dead) hurt(w, f, kills ? f.hp + 1 : t.dmg * roll(w, t), { p: t.own, t, el: 'void', crit: kills }); if (!f.dead) after(w, { p: t.own, kind: 'splash' }, f, t.dmg, t.S, t); },
 };
 export function stepTowers(w, dt) {
-  stepLater(w, dt); for (const t of w.towers) {
+  stepLater(w, dt); for (const t of w.towers) if (t.dirty !== false && TOWERS[t.k].ai === 'aura') tune(w, t); /* banners first: the others count on what they give */
+  for (const t of w.towers) {
     if (t.dirty !== false) tune(w, t); if (t.kick > 0) t.kick -= dt; if (t.jam > 0) { t.jam -= dt; continue; } if (t.hurT > 0) t.hurT -= dt; const k = (w.overT > 0 || t.hurT > 0 ? 2 : 1) * (t.own >= 0 && w.players[t.own].buff.shake > 0 ? 1 + 0.35 * w.shakePow : 1);
     (AI[t.D.ai] || MORE[t.D.ai])(w, t, dt * k); if (t.sp.length) stepTricks(w, t, dt); if (t.X.guard) stepGuard(w, t, dt);
   }

@@ -2,12 +2,13 @@
 import assert from 'node:assert/strict';
 import { World, DT } from '../src/sim/world.js';
 import { specFor } from './play.mjs';
-import { CLASSES, TOWERS } from '../src/data/arsenal.js';
+import { CLASSES, TOWERS, GUN_DPS } from '../src/data/arsenal.js';
+import { stepPlayers } from '../src/sim/players.js';
 import { cellsOf, SHAPES } from '../src/data/shapes.js';
 import { MAPS, MAP_IDS } from '../src/data/maps.js';
 import { FOE_IDS, BOSS_IDS, ELITE_IDS } from '../src/data/foes.js';
 import { planWave } from '../src/sim/waves.js';
-import { hurt } from '../src/sim/combat.js';
+import { hurt, stepShots, stepZones, stepBody } from '../src/sim/combat.js';
 const world = (o = {}) => new World({ map: 'suburb', diff: 'normal', wave: 1, seed: 4, specs: [specFor('soldier')], sandbox: 1, ...o });
 const run = (w, s, inp = [{}]) => { for (let i = 0; i < s * 60; i++) { w.step(inp, DT); w.events.length = 0; } };
 export default {
@@ -16,7 +17,24 @@ export default {
   'the way can never be sealed'() {
     for (const map of MAP_IDS) { const w = world({ map, stash: 0 }), p = w.players[0], st = w.stash; let placed = 0, refused = 0; for (let y = -4; y <= 5; y++) for (let x = -4; x <= 5; x++) { if (x > -4 && x < 5 && y > -4 && y < 5) continue; p.deck.hand = [{ s: 'dot', b: 'brick' }]; const r = w.act(0, { c: 'place', x: st.x + x, y: st.y + y, r: 0 }); if (r.ok) placed++; else if (r.why === 'That would seal the way') refused++; } assert(placed > 4, `${map} placed ${placed}`); if (map !== 'suburb') assert.equal(refused, 1, `${map} refused ${refused}`); for (const s of w.map.spawns) assert(w.grid.reach(w.grid.i(s.x, s.y)), map); }
   },
-  'the deck deals all 25 before it is shuffled, bans are skipped, extra shapes join'() { const w = world(), D = w.players[0].deck; const seen = [...D.hand]; while (D.draw.length) { D.hand = []; w.act(0, { c: 'draw' }); w.players[0].cash = 1e6; seen.push(...D.hand); } assert.equal(seen.length, 25); const s = { ...specFor('soldier'), bans: ['dots', 'crates'], shapes: ['x5'] }, v = world({ specs: [s] }), E = v.players[0].deck; assert.equal(E.all.length, 26); v.players[0].cash = 1e9; for (let i = 0; i < 60; i++) { for (const c of E.hand) assert(!['dot', 'o4', 'o6'].includes(c.s)); E.disc.push(...E.hand); E.hand = []; v.act(0, { c: 'draw' }); } },
+  'a deck is always 25 cards, and all of them come by before it is shuffled'() {
+    const w = world(), p = w.players[0], D = p.deck, seen = D.hand.map((c) => c.n); assert.equal(D.all.length, 25); assert.equal(D.hand.length, 5); while (seen.length < 25) { w.deal(p); assert.equal(D.hand.length, 5); seen.push(...D.hand.map((c) => c.n)); } assert.equal(new Set(seen).size, 25);
+    const v = world({ specs: [{ ...specFor('soldier'), bans: ['dots', 'crates'], shapes: ['x5'] }] }), q = v.players[0], E = q.deck; assert.equal(E.all.length, 25, 'a learnt shape takes a place, it adds none'); assert(E.all.some((c) => c.s === 'x5')); for (let i = 0; i < 60; i++) { for (const c of E.hand) assert(!['dot', 'o4', 'o6'].includes(c.s)); v.deal(q); assert.equal(E.hand.length + E.draw.length + E.disc.length, 25); }
+  },
+  'all 28 weapons do the same damage a second to whoever they aim at'() {
+    const L = []; for (const cls in CLASSES) for (let slot = 0; slot < 4; slot++) {
+      const w = world({ specs: [specFor(cls, 0, 0)] }), p = w.players[0], G = w.grid; p.S.crit = 0; let at = null; for (let y = 3; y < G.h - 8 && !at; y++) for (let x = 1; x < G.w - 14 && !at; x++) { let ok = true; for (let b = -2; b <= 2; b++) for (let a = 0; a < 8; a++) if (G.c[G.i(x + a, y + b)] > 1) ok = false; if (ok) at = [x * 32 + 16, y * 32 + 16]; } assert(at); w.phase = 'fight'; w.god = 1;
+      const f = w.addFoe('shambler', at[0], at[1], { hp: 1e7 }), T = 20; for (let i = 0; i < T * 60; i++) { f.x = at[0] + Math.min(p.guns[slot].D.range * 0.5, 100); f.y = at[1]; f.vx = f.vy = f.kx = f.ky = 0; f.stun = 9; w.near.fill(w.foes); w.tick++; w.time += DT; p.x = at[0]; p.y = at[1]; p.kx = p.ky = 0; stepPlayers(w, [{ mx: 0, my: 0, gun: slot }], DT); stepShots(w, DT); stepZones(w, DT); stepBody(w, f, DT); w.events.length = 0; }
+      L.push([CLASSES[cls].guns[slot], (f.max - f.hp) / T]);
+    } const mid = L.reduce((a, q) => a + q[1], 0) / L.length, off = L.filter((q) => Math.abs(q[1] / mid - 1) > 0.14); assert.equal(L.length, 28); assert.ok(mid > GUN_DPS * 0.85, 'all of them too weak: ' + mid); assert.ok(!off.length, off.map((q) => `${q[0]} ${(q[1] / mid).toFixed(2)}`).join(', '));
+  },
+  'five cards a round, laid in any order'() {
+    const w = world(), p = w.players[0], lay = (n) => { for (let y = 5; y < 60; y++) for (let x = 5; x < 60; x++) if (w.act(0, { c: 'place', n, x, y, r: 0 }).ok) return true; return false; }; p.deck.more = 0; for (const c of p.deck.hand) c.p = null; const H = p.deck.hand.slice(), order = [3, 0, 4, 1, 2];
+    order.forEach((k, i) => { assert(lay(H[k].n)); assert.equal(p.deck.hand.length, 4 - i); assert(!p.deck.hand.includes(H[k])); assert.equal(w.blocks.at(-1).s, H[k].s); }); const r = w.act(0, { c: 'place', x: 9, y: 9, r: 0 }); assert(!r.ok); assert.equal(r.why, 'No cards left this round'); w.clearWave(); assert.equal(p.deck.hand.length, 5);
+  },
+  'a handshake is announced, counted down, and nothing counts before it starts'() {
+    const w = world({ specs: [specFor('soldier', 0, 0), specFor('ninja', 0, 1)] }), [a, b] = w.players; w.shakeM = 1; b.x = a.x + 30; b.y = a.y; assert(w.act(0, { c: 'shake' }).ok); const s = w.shaking, got = []; let t = 0; while (s.t < -0.3) { w.act(0, { c: 'mv', m: s.seq[0] }); w.step([{ mx: 1 }, { mx: 1 }], DT); t += DT; for (const e of w.events) if (e[0] === 'shakeCount') got.push([e[1], t]); w.events.length = 0; } assert.deepEqual(got.map((q) => q[0]), [3, 2, 1]); assert(got[0][1] > 1.5, 'time to read the warning'); assert.equal(s.score, 0); assert.deepEqual(s.hits, {});
+  },
   'waves: a boss every tenth, more as they go, the same for the same seed'() { let last = 0; for (let w = 1; w <= 300; w++) { const a = planWave(w, 5, 'normal', 1, 8), b = planWave(w, 5, 'normal', 1, 8); assert.deepEqual(a, b); assert.equal(!!a.boss, w % 10 === 0); assert(a.count > 0 && a.count < 240, `wave ${w}: ${a.count}`); assert(a.spawns.length); last = a.count; } assert(last > 60); },
   'every tower of every class works and does its job'() {
     for (const c in CLASSES) for (const k of CLASSES[c].towers) {
@@ -33,7 +51,7 @@ export default {
   },
   'a piece laid over another gives it back when it is lifted, after loading too'() {
     const w = world({ map: 'mall' }), p = w.players[0], count = (v) => v.blocks.map((b) => b.cells.length).sort().join(), put = (b) => { p.deck.hand.unshift({ s: 'I2', b, r: 0 }); return w.act(0, { c: 'place', x: 31, y: 13, r: 0 }); }; w.blocks.length = 0; w.rebuild();
-    assert(put('brick').ok); const one = count(w); assert(put('barbed').ok); const v = world({ map: 'mall', save: JSON.parse(JSON.stringify(w.save())) }), n = v.players[0].deck.disc.length; assert.equal(v.blockAt(31, 13).b, 'barbed'); assert(v.act(0, { c: 'lift', x: 31, y: 13 }).ok); assert.equal(v.blockAt(31, 13)?.b, 'brick'); assert.equal(count(v), one); assert(v.players[0].deck.disc.length < n, 'the card is in the hand and in the pile');
+    assert(put('brick').ok); const one = count(w); assert(put('barbed').ok); const v = world({ map: 'mall', save: JSON.parse(JSON.stringify(w.save())) }), n = v.players[0].deck.disc.length; assert.equal(v.blockAt(31, 13).b, 'barbed'); assert(v.act(0, { c: 'lift', x: 31, y: 13 }).ok); assert.equal(v.blockAt(31, 13)?.b, 'brick'); assert.equal(count(v), one); assert(v.players[0].deck.hand[0].up, 'a loose piece'); assert.equal(v.players[0].deck.disc.length, n, 'the pile stays as it was');
   },
   'nobody is thrown off the edge of the world'() {
     const w = world({ map: 'mall' }); w.phase = 'fight'; w.queue = [{ t: 1e9 }]; w.players[0].x = 31 * 32; const L = [[40, 640], [1900, 640], [900, 40], [900, 1300]].map(([x, y]) => w.addFoe('shambler', x, y, { hp: 1e6 })); for (let i = 0; i < 120; i++) { for (const f of L) { f.kx = (f.x < 900 ? -1 : 1) * 900; f.ky = (f.y < 700 ? -1 : 1) * 900; } w.step([{}], 1 / 60); for (const f of L) assert(f.x >= -33 && f.y >= -33 && f.x <= w.grid.w * 32 + 33 && f.y <= w.grid.h * 32 + 33, `at ${f.x | 0}, ${f.y | 0}`); }

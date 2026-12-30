@@ -35,11 +35,11 @@ blocks, and defend one stockpile against 300 waves. Between waves and between ru
 
 ## 3. Block cards and the 25-card deck
 
-- Your blocks are **cards**. You build a **deck of exactly 25**. In a run you **draw** three at the start of each wave (more with skills); the piece in hand and the **next** piece always show in your corner.
-- **Rotate** the piece any way, **swap** it with the next, or **hold** one.
+- Your blocks are **cards**. You build a **deck of exactly 25**. Every round **five** of them come up by chance. All five are on the screen, and you lay them in **any order**. What you did not lay goes back when the next round starts.
+- **Rotate** the piece any way. If the hand is no good, the backpack changes it for **other cards** (the first time free with some skills, then for money). Whoever starts at a later wave gets a few extra hands before it.
 - When all 25 have been drawn the deck is **shuffled** and drawing begins again.
 - Shapes are connected and fit in 5 x 5. A new player owns only shapes of one to four cells. Bigger and odder shapes come from packs. A card has: shape, rarity, brick type, and sometimes a perk (*gives cash when placed*, *comes with a critical square*, *echo: draws another*).
-- Skill nodes can **add shapes** to the draw beyond the 25, or **ban** a kind of shape so that it is skipped and redrawn.
+- Skill nodes can **add shapes**: each takes the place of your plainest card, so it stays 25. They can also **ban** a kind of shape so that it is skipped and redrawn.
 
 **Bricks.** Everyone has *Brick*. Each class has three more, upgraded by cards:
 
@@ -47,7 +47,7 @@ blocks, and defend one stockpile against 300 waves. Between waves and between ru
 |---|---|---|
 | Soldier | **Barbed** | cuts and slows whoever brushes past |
 | | **Powder Keg** | erupts when enough dead have passed, then rebuilds itself |
-| | **Ammo Crate** | towers on it fire faster; drops ammo now and then |
+| | **Tool Crate** | towers on it fire faster; now and then somebody finds money in it |
 | Engineer | **Conductor** | linked conductors arc lightning between them |
 | | **Coolant** | chills everything next to it |
 | | **Battery** | charges skills and towers near it |
@@ -69,7 +69,7 @@ blocks, and defend one stockpile against 300 waves. Between waves and between ru
 
 ## 4. Classes
 
-Each has four guns (**main** has endless ammo; **mid**, **high**, **heavy** need ammo that gets rarer as damage grows), an active skill, an ultimate, six towers and three bricks. Guns **fire by themselves at the nearest enemy**; you steer and choose the gun.
+Each has four guns (there is no ammo: every one is endless, and every one does the same damage a second to whoever it aims at; they differ in range, spread and how many they hit), an active skill, an ultimate, six towers and three bricks. Guns **fire by themselves at the nearest enemy**; you steer and choose the gun.
 
 ### Soldier: *hold the line*
 Guns: `rifle` **Handshaker**, `shotgun` **Door Knocker**, `minigun` **Last Word**, `rocket` **Big Hello**. Skill: *Frag Out*. Ultimate: *Danger Close* (walking artillery).
@@ -200,7 +200,7 @@ Enemies always head for the stockpile. They hit players who get in the way, shoo
 
 ## 6. Secret Handshake
 
-The heart of the game. Kills fill a shared **shake meter**. When it is full, two players who meet and press Shake play a short **sequence** in time (slap, bump, snap, spin). The better the timing, the bigger the blast and the longer the buff for everybody. Each pair has its own handshake that **grows by one move** each bond level, and it is saved. Alone, you shake with your pet. Helping up a fallen player is a handshake too.
+The heart of the game. Kills fill a shared **shake meter**. When it is full, two players who meet and press Shake both get a big warning (SECRET HANDSHAKE INCOMING!), then 3, 2, 1, and then play a short **sequence** in time (slap, bump, snap, spin). The better the timing, the bigger the blast and the longer the buff for everybody. Each pair has its own handshake that **grows by one move** each bond level, and it is saved. Alone, you shake with your pet. Helping up a fallen player is a handshake too.
 
 ## 7. Cards and packs
 

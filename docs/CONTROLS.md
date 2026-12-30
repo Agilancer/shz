@@ -42,8 +42,8 @@ letters until one of them is ready; then the other may type. Up to 12 letters; a
 | No, done | B | Backspace | Num . or M |
 | Lift a block, sell a tower | left trigger | C or Delete | Num - or N |
 
-While **laying blocks**: the left stick or the cross moves the piece square by square, the right stick still walks, the shoulders turn it, pressing the right
-stick swaps it with the kept card, A lays it, left trigger lifts one of your own, B is done.
+While **laying blocks**: the left stick or the cross moves the piece square by square, the right stick still walks, the shoulders turn it, X (or pressing
+the right stick) goes to the next card of the five, A lays it, left trigger lifts one of your own, B is done. On the keyboard 1 to 5 pick a card; with a mouse or a finger, press it.
 
 While **building towers**: the shoulders choose the tower, A builds or upgrades, right shoulder changes what it aims at, left trigger sells, B is done.
 

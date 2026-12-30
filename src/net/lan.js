@@ -16,15 +16,15 @@ export class Lan {
   get offers() { const I = this.info, L = []; if (!this.on || this.role) return L; if (I?.room.on) L.push({ ...I.room, at: location.host }); for (const o of I?.others || []) L.push({ ...o, at: new URL(o.url).host }); return L.filter((o, i) => L.findIndex((q) => q.at === o.at) === i).slice(0, 4); }
   get url() { return this.info?.urls?.[0] || ''; } get guest() { return this.role === 'guest'; }
   /** What to tell people on the title and in the pause menu. */
-  lines() { if (this.role === 'guest') return [`Playing at ${this.with || 'a friend'}’s`]; if (!this.on || !this.url) return []; const n = this.guests.size; return [`Others on your network: open ${this.url.replace('http://', '')}`, ...(n ? [`${n} other screen${n > 1 ? 's' : ''} connected`] : [])]; }
-  // ---- everybody's heroes, kept twice: on their own device and on the computer that runs the server ----
+  lines() { if (this.role === 'guest') return [`Playing at ${this.with || 'a friend'}’s`]; if (!this.on || !this.url) return []; const n = this.guests.size; return [`Others join at ${this.url.replace('http://', '')}`, ...(n ? [`${n} other screen${n > 1 ? 's' : ''} connected`] : [])]; }
+  // ---- everybody's heroes: in their own browser, and as files in saves/ on the computer whose game they opened. With the game on every computer that is always their own ----
   async saves() {
     if (!this.on) return; const had = new Map(); try { const L = (await (await fetch('saves', { cache: 'no-store' })).json()).map(mend); for (const P of L) had.set(P.id, P.at || 0); shelf.merge(HERE ? L : L.filter((P) => shelf.get(P.id))); this.vault = HERE ? [] : L.filter((P) => !shelf.get(P.id)); } catch { /* the device's own copy will do */ }
     const wait = new Set(); let timer = 0; const post = () => { timer = 0; for (const id of wait) { const P = shelf.get(id); if (P) fetch('saves', { method: 'POST', body: JSON.stringify(P) }).catch(() => {}); } wait.clear(); }; shelf.onSave = (L) => { for (const P of L) wait.add(P.id); if (wait.size) timer ||= setTimeout(post, 1500); }; shelf.onGone = (id) => { wait.delete(id); if (HERE) fetch('saves?id=' + id, { method: 'DELETE' }).catch(() => {}); }; addEventListener('pagehide', () => { for (const id of wait) { const P = shelf.get(id); if (P) try { navigator.sendBeacon('saves', JSON.stringify(P)); } catch { /* next time */ } } wait.clear(); }); if (HERE) for (const P of shelf.list) if ((had.get(P.id) ?? -1) < (P.at || 0)) wait.add(P.id); if (wait.size) timer = setTimeout(post, 800);
   }
   open(role, at, q = '') { const ws = new WebSocket(`ws://${at}/ws?role=${role}${q}`); this.ws = ws; return ws; }
   send(o) { if (this.ws?.readyState === 1) this.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); }
-  stop() { const w = this.ws; this.role = null; this.ws = null; this.guests.clear(); this.app.notice = this.app.notice || ''; if (w) { w.onclose = null; w.close(); } clearTimeout(this.timer); }
+  stop() { const w = this.ws; if (this.role === 'host' && this.info?.room) this.info.room.on = false; /* our own old game is not one to join */ this.t = 9; this.role = null; this.ws = null; this.guests.clear(); this.app.notice = this.app.notice || ''; if (w) { w.onclose = null; w.close(); } clearTimeout(this.timer); }
   // ---- the host ----
   host(who) {
     if (!this.on || this.role) return; this.role = 'host'; this.moved(this.app.scene); const ws = this.open('host', location.host, '&who=' + encodeURIComponent(who)); ws.onopen = () => { this.tell(); sfx('lan_host', { v: 0.5 }); }; ws.onmessage = (e) => { try { this.heard(e.data); } catch (x) { console.warn('guest message', x.message); } };

@@ -14,8 +14,8 @@ const DO = {
   spit(w, t, q, f) { const n = q.c || 1, a0 = Math.atan2(f.y - t.py, f.x - t.px); for (let i = 0; i < n; i++) { const a = a0 + (n > 1 ? (i / (n - 1) - 0.5) * (q.fan || 0.5) : 0); shoot(w, { k: q.k, x: t.px + Math.cos(a) * 12, y: t.py - 12 + Math.sin(a) * 10, sx: t.px, sy: t.py, a, v: q.v, dmg: t.dmg * q.f, p: t.own, tw: t, el: q.el, pierce: q.pierce || 0, hop: q.hop || 0, home: q.home || 0, r: (q.splash || 0) * t.area, trail: q.trail || 0, w: q.w || 6, life: (t.range * (q.r || 1) * 1.15) / q.v, spin: 1 }); } },
   /** Everybody near, at once. */
   nova(w, t, q) { const R = t.range * (q.r || 1); ev(w, 'nova', t.px, t.py, Math.round(R), q.look || q.el || 'fire'); for (const g of near(w, t, R)) { hurt(w, g, t.dmg * q.f, { p: t.own, t, el: q.el === 'phys' ? '' : q.el, x: t.px, y: t.py, knock: q.knock || 0 }); if (!g.dead) { if (q.el) apply(w, g, q.el, t.dmg * q.f * 0.5, t.S, { p: t.own, t }); after(w, { p: t.own, kind: 'splash' }, g, t.dmg, t.S, t); } } },
-  /** A box of ammo for whoever is nearest. */
-  supply(w, t) { w.drops.push({ id: w.uid(), k: 'ammo', v: 1, x: t.px, y: t.py + 18, t: 25, vz: 150, z: 20, pull: true }); },
+  /** Something for the wounds of whoever is nearest. */
+  supply(w, t) { w.drops.push({ id: w.uid(), k: 'heart', v: 1, x: t.px, y: t.py + 18, t: 25, vz: 150, z: 20, pull: true }); },
   /** The towers round it (or it alone) work at double speed. */
   hurry(w, t, q) { for (const o of q.self ? [t] : w.towers) if (o === t || Math.hypot(o.px - t.px, o.py - t.py) <= t.range) { o.hurT = q.t; ev(w, 'hurry', o.id, q.t); } },
   /** Lightning out of the sky. */

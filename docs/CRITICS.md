@@ -211,3 +211,47 @@ All eight solved. Four faults on the upright phone, now that it can be read, and
 
 The people on the packs had long bare necks and did not look like the people in town. All eight are modelled again: the head rests on the shoulders, and face, hair and
 clothes are those of whoever sells the pack.
+
+## Round five
+
+### Critic two, the pictures: REVISE, narrowly
+
+All seven solved; the new packs and the "screen" light are good. Three small repairs asked for, and what we saw ourselves on the way:
+
+| What was wrong | What was done |
+|---|---|
+| With three or four players a shop's sentence ran under the workbench | It ends before the workbench, on a second line if need be |
+| Eight cards stopped in the middle of a sentence | A short sentence for the card, the long one stays in the lists. A test reads every card to the last word |
+| Zafir was much paler on the pack than in the shop | Two steps darker, like the portrait |
+| The lights of a crowd could flicker at the sixteenth tower | It takes three fewer to go back |
+| The name of a branch lay under a node on an upright phone | The word moves out of the way, or is left out |
+| Two people on an upright tablet: nearly every page was too narrow | Their books lie one above the other |
+| The delivery drone's names ran into each other on a phone | Two rows |
+| With four players at 1280x720 "Wardrobe" covered a slot | The slots end above it |
+
+### Critic two, once more: APPROVE
+
+| What was left | What was done |
+|---|---|
+| A touch player beside somebody else on one screen: hints ran off the edge and across the other person's book, the round buttons lay on the wave display | The wave has its place below the buttons, hints stay whole and are silent while somebody reads there. On an upright screen the buttons have the whole width above the other person's panel |
+
+### Critic one, the game: APPROVE
+
+| What was left | What was done |
+|---|---|
+| New engineers still lose more often than others on Hard | The Arc Coil at 22. The critic's count on Maple Court, Hard: 24 of 48 lost with 20, 10 of 48 with 22. In the mall on Normal 40 of 40 get past wave 14. The engineer stays the hardest start |
+| The words promise a pet to somebody who has none | Without one it is "your own other hand" |
+
+### Critic three, the works underneath: REVISE
+
+| What was wrong | What was done |
+|---|---|
+| One odd request (`/src/%00`, a hello with a broken address) ended the server, and the one that starts by itself has no window and nobody to start it again | Every request stands on its own; what nobody foresaw is written down and it goes on. A test asks all of them |
+| A gun built before its banner missed a part of what the banner gives after loading | Banners are worked out first. A test loads such a game |
+| Changing banner cards in a run did not reach a friend's towers | It does |
+| The self-start could miss the folder of somebody with an accent in their name | PowerShell answers in UTF-8 |
+
+### Critic three, once more: APPROVE
+
+One thing was left, older than all this: with a touch player and somebody else on one upright screen, the other's panel lay on the round buttons and the first gun was off the screen. The
+buttons now have a place of their own, above that panel. With that all three critics have approved the whole game.

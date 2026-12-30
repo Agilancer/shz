@@ -3,20 +3,28 @@
 ## For players
 
 1. One computer runs `PLAY.bat` (Mac, Linux: `sh play.sh`), or has it [start by itself](#starting-by-itself). Its title screen shows an address, for example `192.168.1.20:7777`, and a square camera code.
-2. Phones, tablets and other computers on the same Wi-Fi or cable open that address, or point their camera at the square.
-3. Sit down on the title screen of the other device and choose *Join*. Everybody walks about the same Hollow and goes into the same run.
+2. A second computer has the game too, started the same way. Without it, or on a phone or tablet: open the address of the first one, or point the camera at the square.
+3. Everybody sits down and picks their hero. Then the game asks how you want to play:
+   - **Host a game:** you start it, the others come to you. While nobody has come yet, the top of the Hollow says how they get in.
+   - **Join a game:** a list of the games on this network. It looks by itself; a new one shows up after a few seconds.
+   - **Just us, on this screen:** nobody else sees it. *Let others join* in the menu opens it later.
+4. Everybody walks about the same Hollow and goes into the same run. It only ever works inside one network, never over the internet.
 
 - Up to four people in all, on any number of screens. Two on the couch and two on a tablet is fine. More can sit down at any screen, at any time.
-- Another computer that runs PLAY itself finds the game by itself and offers it. That is the better way for a computer with controllers: some browsers only
-  allow controllers on pages that come from the same computer.
-- The one who started picks the map. Everybody else is taken along, also back to town.
+- The game on both computers is the better way: every hero stays on the computer of the one who plays it, and controllers work (some browsers only
+  allow them on pages that come from the same computer).
+- The host picks the map. Everybody else is taken along, also back to town.
 - Menus do not stop the world while others are connected.
 - If a device loses the connection it keeps trying for about 20 seconds and gets its heroes back exactly where the run is. Nothing is paid twice.
 - If the host stops, everybody keeps what they earned.
 - If nobody can connect: allow Node.js on *private networks* when Windows asks, and check that all devices use the same network (guest Wi-Fi is often separate).
 
-**Saves.** Every hero lives on the device it was made on, so it can be played alone there. The computer that runs the server keeps a second copy in `saves/`;
-of two copies the later one wins. A device whose storage was wiped finds its heroes under "Kept on the host's computer".
+**Heroes.** Every hero lives on the computer it was made on: in the browser, and as a file in that computer's own `saves/`. Joining somebody else's game does not
+copy it there. Only a phone, a tablet or a computer that opened the *address* of another one leaves a second copy in the `saves/` of that computer, because its own browser
+may forget; it finds its heroes again under "Kept on the host's computer". Of two copies the later one wins.
+
+**Backup.** Menu, Options, *Back up (name)* saves the hero as a file, for example `Rae 2026-12-29.shz.txt`, where downloads go. *Load a backup* brings it back, on this or any
+other computer. A hero who has played on since is not set back by an older file. A browser opens its file window only after a click, a tap or a key, not from a controller.
 
 ## Starting by itself
 
@@ -27,6 +35,7 @@ also on that computer (`http://localhost:7777`). A bookmark or "add to home scre
 - If a game was started by hand, the one in the background waits and takes over when that one ends. `PLAY.bat` notices it and only opens the page.
 - The computer has to be awake. The number in the address can change when the router hands out new ones; the name (`http://<name of the computer>.local:7777`) stays, but some older phones do not know names.
 - New pictures, maps and rules are there after loading the page again. A change to `server.js` itself needs `off` and `on`.
+- Nothing anybody asks of it may end it, because nobody would start it again. Odd requests get no answer; anything unforeseen is written to `saves/server.log` and it goes on.
 
 ## How it works
 

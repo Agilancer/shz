@@ -43,7 +43,7 @@ export const MORE = {
   tie(w, t, dt) { if (!ready(t, dt)) return; const f = w.crowd(t.px, t.py, t.range, 70); if (!f) { t.cd = 0.15; return; } const L = w.near.list(f.x, f.y, 120).filter((g) => !g.tie && g.F.move !== 'fly').slice(0, t.D.ties + (t.X.ties || 0)); if (!L.length) { t.cd = 0.3; return; } again(w, t); fired(w, t); for (const g of L) hit(w, t, g); const A = L.filter((g) => !g.dead && !g.boss); if (A.length > 1) knot(w, A, { t: 4, k: t.D.share + (t.X.share || 0), reel: t.X.reel }); },
   serve(w, t, dt) {
     if (w.phase !== 'fight' || !ready(t, dt)) return; again(w, t); fired(w, t); const rivals = w.towers.filter((o) => o.k === t.k && o.own === t.own).length; w.cashOut(t.D.pay * (1 + 0.25 * (t.lv - 1)) / Math.sqrt(rivals) * cashMul(Math.max(1, w.wave)) * (1 + (t.X.pay || 0) + t.tip) * (w.R.chance(t.luck) ? 2 : 1), t.px, t.py - 20, 1); ev(w, 'serve', t.id);
-    for (const p of w.players) if (p.on && !p.down && Math.hypot(p.x - t.px, p.y - t.py) < t.range) { heal(w, p, p.max * (0.03 + (t.X.soup || 0))); if (t.X.pep) p.buff.pep = t.X.pep; } if (t.X.bag && w.R.chance(t.X.bag)) w.drops.push({ id: w.uid(), k: 'ammo', v: 1, x: t.px, y: t.py + 18, t: 25, vz: 150, z: 20, pull: true });
+    for (const p of w.players) if (p.on && !p.down && Math.hypot(p.x - t.px, p.y - t.py) < t.range) { heal(w, p, p.max * (0.03 + (t.X.soup || 0))); if (t.X.pep) p.buff.pep = t.X.pep; } if (t.X.bag && w.R.chance(t.X.bag)) w.drops.push({ id: w.uid(), k: 'heart', v: 1, x: t.px, y: t.py + 18, t: 25, vz: 150, z: 20, pull: true });
   },
   // ---- Headliner
   wave(w, t, dt) {
