@@ -287,10 +287,11 @@ const GUNS = {
 const INFO = { rifle: [31.4, 3.5], shotgun: [29, 4], minigun: [38.6, 2.6], rocket: [33, 5.4], nailgun: [21, 3.4], welder: [26, 3.2], sawgun: [30, 4], plasma: [28.5, 2.6], shuriken: [24, 6], smg: [22, 3.3, 5.8], katana: [44, 2], dragonlauncher: [27, 5], pistol: [28, 3.8], crossbow: [25, 5.9], sniper: [42, 4.1], fifty: [43, 4.6] };
 const LOOKS = { rifle: ['olive', 'sun', 'cyan'], shotgun: ['crimson', 'gold', 'fire'], minigun: ['navy', 'crimson', 'fire'], rocket: ['jade', 'crimson', 'fire'], nailgun: ['sun', 'crimson', 'acid'], welder: ['teal', 'sun', 'cyan'], sawgun: ['crimson', 'char', 'fire'], plasma: ['violet', 'teal', 'gold'], shuriken: ['violet', 'magenta', 'psy'], smg: ['violet', 'char', 'cyan'], katana: ['char', 'magenta', 'psy'], dragonlauncher: ['jade', 'gold', 'fire'], pistol: ['navy', 'gold', 'cyan'], crossbow: ['crimson', 'gold', 'toxic'], sniper: ['cyan', 'rust', 'cyan'], fifty: ['tan', 'char', 'fire'] };
 const flatten = (c) => { const r = c.render; c.render = () => { const p = r(); p.dep.fill(0); return p; }; };                  // guns are never woven into a body by depth, and one value packs far smaller
-const KINDS = {};
-for (const [id, fn] of Object.entries(GUNS)) {
+/** Guns to kinds: the one in the hand and the one on a card. GUNS: { id: fn(G) }, INFO: { id: [muzzle f, u, r] }, LOOKS: { id: [$a, $b, $glow] }. */
+export function gunKinds(GUNS, INFO, LOOKS, turned = []) { const KINDS = {}; for (const [id, fn] of Object.entries(GUNS)) {
   const [len, h, r] = INFO[id], [a, b, g] = LOOKS[id], look = { $a: a, $b: b, $glow: g, $c: 'leather', $d: 'cream' }, info = { len, h, ...(r ? { r } : {}) };
   KINDS[id] = { w: 150, h: 128, ox: 75, oy: 68, dirs: 24, pitch: 40, clips: { idle: 1, fire: 2 }, variants: 3, look, info, gap: 4.4, paint(c, s) { flatten(c); fn(kit(c, s, true)); } };
-  KINDS[id + '_icon'] = { w: 150, h: 96, ox: 58, oy: 60, k: 1.5, views: ['s'], yaw: { s: id === 'crossbow' || id === 'shuriken' || id === 'sawgun' ? 24 : 12 }, pitch: 30, clips: { idle: 1 }, variants: 3, look, info, gap: 5, paint(c, s) { flatten(c); fn(kit(c, s, false)); } };
-}
-export default KINDS;
+  KINDS[id + '_icon'] = { w: 150, h: 96, ox: 58, oy: 60, k: 1.5, views: ['s'], yaw: { s: turned.includes(id) ? 24 : 12 }, pitch: 30, clips: { idle: 1 }, variants: 3, look, info, gap: 5, paint(c, s) { flatten(c); fn(kit(c, s, false)); } };
+} return KINDS; }
+export { ST, AX, AR, SIDE, PALM, WHITE, plus, deco, ribs, stencil };
+export default gunKinds(GUNS, INFO, LOOKS, ['crossbow', 'shuriken', 'sawgun']);

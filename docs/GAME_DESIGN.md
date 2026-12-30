@@ -27,7 +27,7 @@ blocks, and defend one stockpile against 300 waves. Between waves and between ru
 | `#` wall (house walls, stair huts, shop walls) | no | no | **no** |
 
 - **Blocks** stop enemies. Enemies cannot hurt them. Players and their pets **hop up** onto them and **hop off** again: a real little jump that starts just before the edge, with a puff of dust and a thud. On top they walk along the wall.
-- **Towers never stop a player.** You walk straight through them. A tower turns to glass while anybody stands behind it.
+- **Towers never stop a player.** You walk straight through them. A tower turns to glass while anybody stands behind it, and whoever stands there keeps a line in their own colour. The same in smoke.
 - **Blocks can be laid over blocks.** The new piece takes the cells it covers. A tower standing there is left exactly as it is, on the brick it already has; plain brick never replaces a better one. Lifting the piece brings back what was under it.
 - A block is refused if it would seal off *any* spawn point or *any* living enemy from the stockpile, or if a new cell is not build ground. The ghost piece shows green or red per cell and says why.
 - All spawn points that this map can use are marked from the start with a number; the ones used by the *next* wave pulse, and a line of arrows shows the path the dead will take right now.
@@ -57,6 +57,15 @@ blocks, and defend one stockpile against 300 waves. Between waves and between ru
 | Sniper Assassin | **Scope** | towers on it reach much farther |
 | | **Bounty** | dead that die beside it drop more coin |
 | | **Marked** | dead passing it take more damage for a while |
+| Street Witch | **Salt Line** | slows and burns a little |
+| | **Candle** | towers on it hit a wider area |
+| | **Rune** | one in three who die beside it get up on your side |
+| Night Chef | **Chilli** | sets fire to whoever brushes past |
+| | **Grease** | they slip and fall over |
+| | **Tip Jar** | kills by the tower on it pay a third more |
+| Headliner | **Woofer** | every few seconds it kicks everybody beside it away |
+| | **Strobe** | now and then it stuns whoever passes |
+| | **Stage** | towers on it land bigger critical hits; people on it shoot faster |
 
 ## 4. Classes
 
@@ -110,7 +119,54 @@ Guns: `pistol` **Quiet Word**, `crossbow` **Long Goodbye**, `sniper` **Kingfishe
 | `roost` | **Raven Roost** | ravens that peck eyes and steal coin from the living dead |
 | `sat` | **Execution Satellite** | finishes off anything below a sliver of health, map-wide |
 
-**Every tower** levels in the run (cash), has its own experience that lasts for ever, its own skill tree, and **six card slots** for tower upgrade cards.
+### Street Witch: *turn them into something nice*
+Guns: `wand` **Magic Word** (finds its own way), `broom` **Clean Sweep**, `potion` **Bottoms Up**, `grimoire` **Required Reading**. Skill: *Ribbit* (the nearest dead are frogs for a while). Ultimate: *Witching Hour* (whoever dies gets up again on your side).
+
+| id | Tower | Unique because |
+|---|---|---|
+| `cauldron` | **Bubbling Cauldron** | throws fire, frost and poison by turns |
+| `pumpkin` | **Pumpkin Alley** | bowls pumpkins up the path that go through everybody and shove them back |
+| `scarecrow` | **Scarecrow** | frightens the dead: they walk back the way they came |
+| `crystal` | **Crystal Ball** | stares at one of them, and hurts more the longer it stares |
+| `grave` | **Friendly Grave** | ghosts climb out and box |
+| `blackcat` | **Black Cat** | a piano falls on somebody |
+
+### Night Chef: *everybody eats*
+Guns: `shakers` **Salt and Pepper**, `cleaver` **Chop Chop** (comes back), `fryer` **Deep Fryer**, `pizza` **Extra Large**. Skill: *Hot Meal* (heals everybody near; the well-fed shoot faster). Ultimate: *Dinner Rush* (heal, shoot faster, earn double).
+
+| id | Tower | Unique because |
+|---|---|---|
+| `grill` | **Street Grill** | cooks everybody within reach, all the time |
+| `popcorn` | **Popcorn Cannon** | very many very small blasts |
+| `fridge` | **Open Fridge** | a gust of cold in one direction |
+| `noodle` | **Noodle Bar** | ties some of them together: hurt one and you hurt them all |
+| `toaster` | **Turbo Toaster** | toast that bounces from head to head |
+| `diner` | **Lunch Counter** | never shoots: pays you and feeds whoever is near. Each further counter earns less |
+
+### Headliner: *play it louder*
+Guns: `guitar` **Six String**, `mic` **Feedback**, `lazer` **Lighting Rig**, `amp` **Eleven**. Skill: *Stage Dive*. Ultimate: *Dance Fever* (every one of the dead has to dance, and dancing hurts).
+
+| id | Tower | Unique because |
+|---|---|---|
+| `speaker` | **Wall of Speakers** | a wave that goes through everybody and shoves them back |
+| `disco` | **Disco Ball** | beams that go round and round |
+| `drums` | **Drum Kit** | hurts on the beat; on every fourth the towers near it fire at once |
+| `turntable` | **Turntable** | winds a few of the dead back along the way they came |
+| `lasers` | **Laser Rig** | three targets at the same time |
+| `pyro` | **Pyro Rig** | columns of fire right under their feet |
+
+### What makes a tower grow
+
+A tower is powered up in three ways, and each has its own look, so that one glance says what a tower is made of:
+
+| | How long | What it changes |
+|---|---|---|
+| **Level** in the run (cash) | this run | At levels **3, 7 and 12** the tower gets a new body and learns something new. The tower card says what comes next. At 20, 30 and 45 it earns a star |
+| **Talents** (its own tree) | for ever | Every big talent builds a part onto the tower: a second barrel, wings, a chimney, a rack of bottles. Mastery (3, 12 and 24 points) dresses the foot of it |
+| **Cards** (six slots) | while it is in the slot | Light: a glow in the colour of the card, and its own particles. Higher rarity, more of it |
+
+The three lessons of all 42 towers are in `src/data/ranks.js`, with the reason beside each. Two of something for the price of one would double a tower at a stroke, so where a lesson adds a second barrel each of the two is a little weaker.
+`tests/towers.mjs` fights every rank, every talent and every card on every tower, with and without, on the same street with the same dice. If nothing turns out differently, it fails.
 
 ## 5. The enemy
 
@@ -172,8 +228,8 @@ Bought from people in town with **Hollow Bucks**; also from bosses, levels, ques
 
 - **Names.** Everybody says what they are called before anything else, and may change it later from the pause menu.
 - **Player level** → skill points for the class tree (about 200 nodes in eight branches with keystones that change the rules, shape nodes and shape bans).
-- **Tower levels** → points for that tower's own tree (31 nodes).
-- **Weapons, armour and pets** by combining and money. **Bond level** between two players. **Collection album** with rewards. **Quests** each day.
+- **Tower levels** → points for that tower's own tree (31 nodes, three branches with two big talents each).
+- **Weapons, armour and pets** by combining and money. **Bond level** between two players. **Collection album** with rewards and a picture of everything ever found. **Quests** each day.
 
 ## 9. Maps
 

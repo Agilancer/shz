@@ -13,10 +13,10 @@ export async function open(ctx, out, onReady) {
   const L = [...book.packs].sort((a, b) => (FIRST.indexOf(a) + 1 || 99) - (FIRST.indexOf(b) + 1 || 99)); let n = 0; await Promise.all([0, 1, 2].map(async () => { while (n < L.length) { const g = L[n++]; try { const b = await bring(`fx_${g}.mp3`); packs.set(book.packs.indexOf(g), [b, shift(b)]); } catch (e) { console.warn('sound', g, e.message); } } }));
 }
 export const has = (id) => !!book?.cues[id];
-/** Play a cue. true: it is taken care of (or it was too soon for another). false: not here (yet). o: v loud, p pitch, pan, top (always heard), gap (seconds between two), wait (seconds until it sounds). */
+/** Play a cue. true: it is taken care of (or it was too soon for another). false: not here (yet). o: v loud, p pitch, pan, top (always heard), gap (seconds between two), wait (seconds until it sounds), as (counts as this cue when it comes to gaps). */
 export function play(id, o = {}) {
-  const Q = book?.cues[id]; if (!Q) return false; const t = C.currentTime, gap = o.gap ?? Q[0] / 1000; if (t - (last.get(id) ?? -99) < gap || voices.size >= (o.top ? 34 : 26)) return true;
-  const n = Q.length - 1, i = turn.get(id) ?? (Math.random() * n) | 0, [k, at, len] = Q[1 + (i % n)], B = packs.get(k); if (!B) { state.late++; return false; } last.set(id, t); turn.set(id, i + 1); state.played[id] = (state.played[id] || 0) + 1;
+  const Q = book?.cues[id]; if (!Q) return false; const t = C.currentTime, me = o.as || id, gap = o.gap ?? Q[0] / 1000; if (t - (last.get(me) ?? -99) < gap || voices.size >= (o.top ? 34 : 26)) return true;
+  const n = Q.length - 1, i = turn.get(id) ?? (Math.random() * n) | 0, [k, at, len] = Q[1 + (i % n)], B = packs.get(k); if (!B) { state.late++; return false; } last.set(me, t); turn.set(id, i + 1); state.played[id] = (state.played[id] || 0) + 1;
   const s = C.createBufferSource(), g = C.createGain(); s.buffer = B[0]; s.playbackRate.value = clamp((o.p || 1) * (o.same ? 1 : 0.97 + Math.random() * 0.06), 0.45, 1.85); g.gain.value = 0.84 * (o.v ?? 1); s.connect(g); let end = g;
   if (o.pan && C.createStereoPanner) { end = C.createStereoPanner(); end.pan.value = clamp(o.pan, -0.8, 0.8); g.connect(end); } end.connect(bus); voices.add(s); s.onended = () => { voices.delete(s); end.disconnect(); }; s.start(t + (o.wait || 0), Math.max(0, at + B[1] - 0.001), len + 0.012); return true;
 }

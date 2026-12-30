@@ -43,3 +43,8 @@ export function draw(g, s, i, x, y, flip = false, img = s.c) {
 }
 /** One frame cut out as its own canvas (icons, cards). */
 export function cut(s, i) { const o = i * 6, m = (s.cuts ??= {}); if (m[i]) return m[i]; const c = makeCanvas(s.f[o + 2], s.f[o + 3]); c.getContext('2d').drawImage(s.c, -s.f[o], -s.f[o + 1]); return (m[i] = c); }
+/** Only the line round frame i, one pixel wide. Drawn over smoke or glass it shows who is in there. */
+export function rim(g, s, i, x, y, flip, color) {
+  const m = (s.rims ??= new Map()), k = i + color; let c = m.get(k); if (!c) { const p = cut(s, i), o = makeCanvas(p.width + 2, p.height + 2).getContext('2d'); for (const [a, b] of [[0, 1], [2, 1], [1, 0], [1, 2]]) o.drawImage(p, a, b); o.globalCompositeOperation = 'source-in'; o.fillStyle = color; o.fillRect(0, 0, p.width + 2, p.height + 2); o.globalCompositeOperation = 'destination-out'; o.drawImage(p, 1, 1); if (m.size > 160) m.clear(); m.set(k, (c = o.canvas)); }
+  const X = s.f[i * 6 + 4] - 1, Y = s.f[i * 6 + 5] - 1; x = Math.round(x); y = Math.round(y); if (flip) { g.save(); g.translate(x, y); g.scale(-1, 1); g.drawImage(c, X, Y); g.restore(); } else g.drawImage(c, x + X, y + Y);
+}

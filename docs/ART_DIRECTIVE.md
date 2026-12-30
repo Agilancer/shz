@@ -23,14 +23,16 @@ Rules: the anchor (`ox`, `oy`) is the point on the ground under the thing. Model
 **velscour** `riot` `trooper` `drone` `exorcist` `heavy` `psyop` `stitcher`: the same clips. For shooters `atk` frame 3 is the shot.
 **bosses** `landlord` `hoa` `manager` `biggrip` `colonel` `choir` `vtitan` `velscour`: `walk` 8, `atk` 8 (blow lands on frame 4), `cast` 8 (special), 130 to 200 px tall.
 **heroes** parts drawn separately and laid together by depth in `src/art/hero.js`: body, legs, hair, face, helm, chest, arms, feet, cape, back.
-**guns** all 16, `dirs: 24`, three tiers of grandeur, gloved hands on them.
+**guns** all 28, `dirs: 24`, three tiers of grandeur, gloved hands on them.
 **pets** twelve, three stages each: `idle` 4, `walk` 6, `atk` 4.
-**towers** 24, three tiers each: `<id>_base` and, if it aims, `<id>_head` with `dirs: 16`.
+**towers** 42, four bodies each: `<id>_base` and, if it aims, `<id>_head` with `dirs: 16`. The body follows the level in the run (1, 3, 7, 12). **Every step must be a new silhouette, not a new colour**: taller, wider, more barrels, and still the same tower.
+**tower parts** one for every big talent, laid onto the body by depth in `src/art/tower.js`: `tools/art/parts/<class>.mjs`, `tools/art/more/<class>_parts.mjs`. A part says what the talent does (a second barrel for a second shot, bellows for a longer flame). Mastery dresses the foot of any tower: `tools/art/towerkit.mjs`. `tests/art.mjs` measures that each body and each part really changes the picture.
+**tower light** is what cards add, and only cards: a halo in the card's own colour, a pattern on the ground, particles (`src/render/towers.js`). No card changes the body, and no body glows by itself like a card does.
 A tower **stands on the block's raised top**, never over the whole picture of the block: its foot is at `SEAT` (`src/render/stage.js`), it throws a shadow on the top, and the block's front face stays in full view ([before and after](visuals/tower_seats.png)). Barrels, flashes, beams, lights and the ghost of a tower in hand follow the same height.
-**blocks** thirteen brick types that join up, five kinds of critical square.
+**blocks** twenty-two brick types that join up, five kinds of critical square.
 **fx** shots, blasts, flames, clouds, gibs, pools, pickups, marks.
 **world**, **town** floors, walls, roofs, props, parallax layers, buildings.
 **cards** card faces, packs, icons, panels, the logo.
 
-## The two critics
-Two reviewers, each with thirty years in 2D games and pixel art, look only at rendered pictures and real play: one for drawing, one for motion and play. Verdict: APPROVE or REVISE with a ranked list of must-fix items. At most three rounds with each critic, then we move on; what is still open is written down. The log is `CRITICS.md`.
+## The critics
+Reviewers who look only at rendered pictures, real play and running code: one for the game, one for the pictures, one for the works underneath. Verdict: APPROVE or REVISE with a ranked list. They get as many rounds as they need; what is still open is written down. The log is `CRITICS.md`.
