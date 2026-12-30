@@ -27,6 +27,7 @@ also on that computer (`http://localhost:7777`). A bookmark or "add to home scre
 - If a game was started by hand, the one in the background waits and takes over when that one ends. `PLAY.bat` notices it and only opens the page.
 - The computer has to be awake. The number in the address can change when the router hands out new ones; the name (`http://<name of the computer>.local:7777`) stays, but some older phones do not know names.
 - New pictures, maps and rules are there after loading the page again. A change to `server.js` itself needs `off` and `on`.
+- Nothing anybody asks of it may end it, because nobody would start it again. Odd requests get no answer; anything unforeseen is written to `saves/server.log` and it goes on.
 
 ## How it works
 

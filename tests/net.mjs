@@ -1,6 +1,7 @@
 // Both ends of a network game in one process, and the real server with real sockets.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { World, DT } from '../src/sim/world.js';
@@ -35,5 +36,15 @@ export default {
       const h = await W('role=host&who=Rae'); assert.equal((await (await fetch(U + '/lan')).json()).room.who, 'Rae'); const g = await W('role=guest'), id = (await h.next()).slice(1); g.s.send('hello'); assert.equal(await h.next(), `${id}|hello`); const big = 'x'.repeat(90000); h.s.send(`*|${big}`); assert.equal(await g.next(), big); g.s.send(big); assert.equal((await h.next()).length, big.length + id.length + 1); g.s.close(); assert.equal(await h.next(), '-' + id); const g2 = await W('role=guest'); await h.next(); h.s.close(); assert.equal(await g2.next(), '!gone');
       const P = newProfile('Rae', 'soldier', {}); P.at = 5; assert.equal((await fetch(U + '/saves', { method: 'POST', body: JSON.stringify(P) })).status, 200); assert.equal((await (await fetch(U + '/saves')).json())[0].name, 'Rae'); P.at = 3; P.name = 'Old'; await fetch(U + '/saves', { method: 'POST', body: JSON.stringify(P) }); assert.equal((await (await fetch(U + '/saves')).json())[0].name, 'Rae'); assert.equal((await fetch(U + '/saves', { method: 'POST', body: '{"id":"../../x","name":"a","inv":[]}' })).status, 400); assert.equal((await fetch(U + '/saves', { method: 'POST', body: JSON.stringify(P), headers: { origin: 'http://evil.example' } })).status, 403);
     } finally { S.close(); fs.rmSync(dir, { recursive: true, force: true }); }
+  },
+  async 'net: no odd request ends the server'() {
+    // it runs without a window and nobody starts it again; an error nobody catches would end this test run just as it would end the server
+    const S = await start({ port: 18787, udp: false, bind: '127.0.0.1' }), H = `Host: 127.0.0.1:${S.port}\r\n`, up = (p, x = '') => `GET ${p} HTTP/1.1\r\n${H}Upgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: abc\r\n${x}\r\n`, ask = (p, m = 'GET') => `${m} ${p} HTTP/1.1\r\n${H}\r\n`;
+    const say = (t) => new Promise((ok) => { let got = ''; const s = net.connect(S.port, '127.0.0.1', () => { s.write(t); setTimeout(() => { s.destroy(); ok(got); }, 60); }); s.on('data', (d) => { got += d; }); s.on('error', () => ok(got)); });
+    try {
+      for (const p of ['/src/%00', '/assets/a%00.png', '/%E0%A4%A']) assert.match(await say(ask(p)), /^HTTP\/1.1 400/, p);
+      for (const t of [ask('//saves', 'DELETE'), up('//'), up('http://'), up('//a:b/ws'), up('/ws?role=guest', 'Content-Length: 5\r\n') + 'hello', up('/ws?role=guest', 'Transfer-Encoding: chunked\r\n') + '5\r\nhello\r\n0\r\n\r\n', up('/ws?role=guest') + '\xff\xff\xff', 'nonsense']) await say(t);
+      assert.equal((await fetch(`http://127.0.0.1:${S.port}/lan`)).status, 200);
+    } finally { S.close(); }
   },
 };

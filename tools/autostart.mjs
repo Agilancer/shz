@@ -11,8 +11,8 @@ import { fileURLToPath } from 'node:url';
 import { addresses } from '../server.js';
 const SERVER = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'server.js'), PORT = 7777, what = process.argv[2] || '';
 if (process.platform !== 'win32') { console.log('This one is for Windows. Elsewhere, add "node server.js --hide" to the things that start when you sign in.'); process.exit(1); }
-/** Values go in as variables of the process, so a space or a quote in a folder's name does no harm. */
-const ps = (s, v = {}) => execFileSync('powershell', ['-NoProfile', '-Command', s], { env: { ...process.env, ...v }, encoding: 'utf8' }).trim();
+/** Values go in as variables of the process, so a space or a quote in a folder's name does no harm; the answer is UTF-8, for names like José. */
+const ps = (s, v = {}) => execFileSync('powershell', ['-NoProfile', '-Command', '[Console]::OutputEncoding = [Text.Encoding]::UTF8; ' + s], { env: { ...process.env, ...v }, encoding: 'utf8' }).trim();
 const LINK = path.join(ps("[Environment]::GetFolderPath('Startup')"), 'Secret Handshake Z.lnk'), on = async () => (await fetch(`http://localhost:${PORT}/lan`, { signal: AbortSignal.timeout(1500) }).then((r) => r.json()).catch(() => null))?.shz === 1;
 const MINE = "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object { $_.CommandLine -like '*server.js*--stay*' -and $_.CommandLine.Contains($env:SHZ_SERVER) } | ", mine = (then) => ps(MINE + then, { SHZ_SERVER: SERVER }), PID = 'Select-Object -ExpandProperty ProcessId';
 if (what === 'on') {

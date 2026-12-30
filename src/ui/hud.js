@@ -89,7 +89,7 @@ export class Pilot {
     [this.cx, this.cy] = best || from;
   }
   open(page, tab) { this.page = page || (this.book ??= new Book(this)); if (!page && tab) this.book.tab = tab; this.page.shut = false; this.mode = 'bag'; this.im.focus = null; this.im.want = tab === 'supplies' ? 'u.repair' : null; }   // a hint that says Mend it opens on just that
-  showPage(g, w, R) { this.page ||= this.book ??= new Book(this); this.page.draw(R, w, this.fdt || 1 / 60); this.im.end(); if (this.page.shut) this.shutPage(w); }
+  showPage(g, w, R) { R = R.page || R; this.page ||= this.book ??= new Book(this); this.page.draw(R, w, this.fdt || 1 / 60); this.im.end(); if (this.page.shut) this.shutPage(w); }
   /** Closing the book puts new gear and skills on at once. */
   shutPage(w) { const B = this.page?.book || this.page; this.mode = 'play'; this.im.focus = null; if (B?.dirty) { B.dirty = false; this.act(w, { c: 'respec', spec: specOf(this.P) }); } this.page = null; }
   /** In Herrington Hollow nobody needs an ammo counter. */
@@ -105,7 +105,7 @@ export class Pilot {
     // block window, next up, held card: a column of its own beside the corner
     const bw = 58, bxx = right ? x - bw - 40 - 6 : x + W + 4, by = top ? y : y + H - bw; this.cards(g, p, bxx, by, bw, sc, right); if (top) this.ability(g, p, right ? bxx + 38 : bxx, by + bw + 13, right); else this.ability(g, p, right ? bxx - 66 : bxx + bw + 44, y + H - 28, right);
     let hy = top ? y + H + 5 : y - 12; const say = (s, c) => { text(g, s, right ? x + W - 2 : x + 2, hy, { align: right ? 1 : 0, color: c, outline: '#170c28' }); hy += top ? 11 : -11; }; for (const q of this.toast) say(q.s, q.t > 2.2 ? '#8a7aa8' : q.c); if (this.mode === 'tower') this.towerBar(g, w, p, R, L, x, y, W, H, sc); else if (this.mode === 'block') this.hints(g, R, L, [['ok', 'Place'], ['rot', 'Turn'], ['hold', 'Swap'], ['sell', 'Lift'], ['back', 'Done']], x, y, W, H); 
-    const q = lesson(this, w), lift = Math.max(0, this.toast.length - 1) * 11; if (q) whisper(g, this, q, right ? R.x + R.w - 8 : R.x + 8, this.mode === 'tower' ? (top ? this.barY + 6 : this.barY - 26) : this.mode === 'block' ? (top ? y + H + 46 : y - 58) : top ? y + H + 20 + lift : y - 38 - lift, right); else if (this.mode === 'play' && this.t < 20) this.hints(g, R, L, [['block', 'Blocks'], ['tower', 'Towers'], ['info', 'Backpack'], ['zoom', 'Map'], ['ready', 'Ready']], x, y, W, H);
+    const q = lesson(this, w), lift = Math.max(0, this.toast.length - 1) * 11; if (R.hush) { /* somebody reads there */ } else if (q) whisper(g, this, q, right ? R.x + R.w - 8 : R.x + 8, this.mode === 'tower' ? (top ? this.barY + 6 : this.barY - 26) : this.mode === 'block' ? (top ? y + H + 46 : y - 58) : top ? y + H + 20 + lift : y - 38 - lift, right); else if (this.mode === 'play' && this.t < 20) this.hints(g, R, L, [['block', 'Blocks'], ['tower', 'Towers'], ['info', 'Backpack'], ['zoom', 'Map'], ['ready', 'Ready']], x, y, W, H);
     this.shaking(g, w, st, R, sc); this.im.end();
   }
   block(x, y, w, h, sc) { const P = input.pointer; if ((this.mouse || this.isTouch) && P.on && P.x / sc >= x && P.y / sc >= y && P.x / sc < x + w && P.y / sc < y + h) this.over = true; }

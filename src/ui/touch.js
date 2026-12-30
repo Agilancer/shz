@@ -1,6 +1,6 @@
 // The same person, holding a phone. A stick appears wherever the left thumb lands; round buttons sit under the right thumb and change with what you are doing.
 import { input } from '../core/input.js';
-import { text } from '../core/font.js';
+import { text, textW } from '../core/font.js';
 import { PLAYER_COLORS } from '../core/palette.js';
 import { CLASSES, SKILLS, TOWERS, TILE } from '../data/arsenal.js';
 import { icon, panel } from './art.js';
@@ -12,7 +12,9 @@ function round(g, x, y, r, c, a = 1) { r = Math.round(r); const k = r + c; let L
 Pilot.prototype.knob = function (g, id, x, y, r, o = {}) { this.knobs.push({ id, x, y, r, tap: o.tap || id, off: o.off }); const down = this.downOn === id; round(g, x, y + 2, r + 1, '#0d0718', 0.7); round(g, x, y, r, o.hot ? '#d43a8a' : '#4a3570', down ? 0.95 : 0.72); round(g, x, y - 1, r - 3, down ? '#7a5cb8' : o.hot ? '#ff6ab0' : '#33244f', 0.85); if (o.k !== undefined && o.k < 1) { g.save(); g.beginPath(); g.rect(x - r, y - r, r * 2, r * 2 * (1 - clamp(o.k))); g.clip(); round(g, x, y, r, '#0d0718', 0.6); g.restore(); } if (o.icon) icon(g, o.icon, x, y - (o.label ? 3 : 0)); if (o.draw) o.draw(x, y); if (o.label) text(g, o.label, x, y + (o.icon || o.draw ? r - 12 : -4), { align: 0.5, color: o.off ? '#8a7aa8' : '#fff', outline: '#170c28' }); };
 Pilot.prototype.drawTouch = function (g, w, st, R, sc) {
   const p = this.p(w), D = this.dev, col = PLAYER_COLORS[p.col ?? p.i], C = CLASSES[p.cls], M = this.mode; this.knobs = []; const rx = R.x + R.w, by = R.y + R.h, wave = !w.isTown;
-  panel(g, 'pn_dark', R.x + 5, R.y + 5, 148, 44); this.face(g, p, R.x + 6, R.y + 6, col); text(g, p.name.slice(0, 12), R.x + 52, R.y + 10, { color: col }); bar(g, R.x + 52, R.y + 21, 96, 7, p.hp / p.max, p.hp < p.max * 0.3 ? '#ff4a4a' : '#6fe07a'); text(g, 'Lv ' + this.level(p).lv, R.x + 147, R.y + 10, { align: 1, color: '#ffd84c' }); g.fillStyle = '#ffd84c'; g.fillRect(R.x + 53, R.y + 29, Math.round(94 * this.level(p).k), 1); g.save(); g.beginPath(); g.rect(R.x + 52, R.y + 30, 100, 17); g.clip(); icon(g, 'ic_cash', R.x + 61, R.y + 41); g.restore(); text(g, '$' + fmt(p.cash), R.x + 73, R.y + 34, { color: '#ffd84c', outline: '#170c28' });
+  const hp = p.hp / p.max, red = hp < 0.3 ? '#ff4a4a' : '#6fe07a', money = '$' + fmt(p.cash);
+  if (R.w < 260) { panel(g, 'pn_dark', R.x + 5, R.y + 5, 48, 44); this.face(g, p, R.x + 6, R.y + 6, col); bar(g, R.x + 8, R.y + 41, 42, 6, hp, red); text(g, money, R.x + 29, R.y + 30, { align: 0.5, color: '#ffd84c', outline: '#170c28' }); } /* half a phone: a face, health and money */
+  else { panel(g, 'pn_dark', R.x + 5, R.y + 5, 148, 44); this.face(g, p, R.x + 6, R.y + 6, col); text(g, p.name.slice(0, 12), R.x + 52, R.y + 10, { color: col }); bar(g, R.x + 52, R.y + 21, 96, 7, hp, red); text(g, 'Lv ' + this.level(p).lv, R.x + 147, R.y + 10, { align: 1, color: '#ffd84c' }); g.fillStyle = '#ffd84c'; g.fillRect(R.x + 53, R.y + 29, Math.round(94 * this.level(p).k), 1); g.save(); g.beginPath(); g.rect(R.x + 52, R.y + 30, 100, 17); g.clip(); icon(g, 'ic_cash', R.x + 61, R.y + 41); g.restore(); text(g, money, R.x + 73, R.y + 34, { color: '#ffd84c', outline: '#170c28' }); }
   const knob = (...a) => this.knob(g, ...a); knob('info', rx - 24, R.y + 26, 18, { icon: 'ic_bag', label: this.P.packs.length ? String(this.P.packs.length) : '' }); knob('pause', rx - 66, R.y + 26, 16, { icon: 'ic_menu' });
   if (wave && w.phase === 'build' && M === 'play') knob('ready', rx - 108, R.y + 26, 18, { hot: p.ready, label: p.ready ? 'READY' : 'GO' });
   if (M === 'play' && wave) {
@@ -21,7 +23,7 @@ Pilot.prototype.drawTouch = function (g, w, st, R, sc) {
   } else if (M === 'block') { knob('ok', rx - 46, by - 52, 32, { hot: this.tr?.ok, label: 'PLACE', off: !this.tr?.ok }); knob('rot', rx - 118, by - 44, 25, { icon: 'ic_rotate', label: 'TURN' }); knob('hold', rx - 106, by - 104, 20, { icon: 'ic_swap', label: 'SWAP' }); knob('back', rx - 42, by - 124, 22, { icon: 'ic_close' }); knob('sell', rx - 166, by - 88, 18, { label: 'LIFT', off: w.phase !== 'build' }); this.cards(g, p, rx - 104, R.y + 50, 58, sc, false); }
   else if (M === 'tower') { const t = w.towerAt(this.cx, this.cy), b = w.blockAt(this.cx, this.cy), k = this.towers(p)[this.sel]; knob('back', rx - 42, by - 124, 22, { icon: 'ic_close' }); if (!t) knob('ok', rx - 46, by - 52, 32, { hot: !!b && p.cash >= w.towerCost(p, k), label: 'BUILD', off: !b }); this.towerBar(g, w, p, R, { right: false, top: false }, R.x + (R.w - 236) / 2, by - (t ? 0 : 4), 236, 0, sc); void TOWERS; }
   let y = R.y + 56; for (const q of this.toast) { text(g, q.s, R.x + 8, y, { color: q.c, outline: '#170c28' }); y += 11; }
-  { const q = lesson(this, w); if (q) { const slim = R.w < 560, B = w.phase === 'build'; whisper(g, this, q, R.x + R.w / 2, R.y + (slim ? (B ? 148 : 106) : B ? 112 : 60), 0.5); } /* under the wave panel, wherever that is */ }
+  { const q = lesson(this, w), uw = g.canvas.width / sc; if (q && !R.hush) { const slim = R.w < 560, B = w.phase === 'build', h = (textW(q.s) + 16) / 2 + 6; whisper(g, this, q, clamp(R.x + R.w / 2, h, uw - h), R.y + (slim ? (B ? 148 : 106) : B ? 112 : 60), 0.5); } /* under the wave panel, wherever that is, and whole */ }
   this.fingers(g, R, sc, col); this.shaking(g, w, st, R, sc); this.im.end(); void TILE;
 };
 /** In town: walk, talk, open the backpack. */
