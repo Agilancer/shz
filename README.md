@@ -8,6 +8,8 @@ A hero tower defense with mazing for one to four people on one screen or one net
 
 **From other devices:** open the address on the title screen, or point a phone's camera at the square next to it. See [Several devices](docs/NETWORK.md).
 
+**Never start it by hand:** on Windows, run `node tools/autostart.mjs on` once. From then on the game is there whenever that computer is on.
+
 ![Maple Court](docs/visuals/map_suburb.png)
 
 - **Three places:** Skyline (rooftops and makeshift bridges), Maple Court (a suburb block where the stockpile moves from house to house) and the Velscour Galleria (a very large mall).

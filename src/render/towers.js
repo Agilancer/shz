@@ -42,7 +42,8 @@ export function lightOf(look) {
 }
 /** The colour of a card light right now: foil runs through the rainbow. */
 export const hue = (li, T) => (li.f ? HUES[Math.floor(T * 5) % HUES.length] : li.c);
-const bits = (g, li, T, h, back) => { for (const q of li.L) DO[q.k](g, q, T, h, Math.min(8, 1 + ((q.r + 1) >> 1) + q.more), q.s, back); };
+/* few: many lit towers in view, so each shows its best card only. A crowd of them reads better, and a phone keeps up */
+const bits = (g, li, T, h, back, few) => { for (const q of few ? li.L.slice(0, 1) : li.L) DO[q.k](g, q, T, h, Math.min(8, 1 + ((q.r + 1) >> 1) + q.more), q.s, back); };
 const SHADE = '#1c0f2e';
 /** A star of a tower past its last rank: a brass stud in the rim of the block it stands on. */
 const stud = (g, x, y) => { g.fillStyle = '#170c28'; g.fillRect(x - 1, y - 2, 3, 5); g.fillRect(x - 2, y - 1, 5, 3); g.fillStyle = '#d8902a'; g.fillRect(x - 1, y - 1, 3, 3); g.fillStyle = '#ffd84c'; g.fillRect(x - 1, y - 1, 2, 2); g.fillStyle = '#fff6c0'; g.fillRect(x - 1, y - 1, 1, 1); };
@@ -66,11 +67,11 @@ export function drawTower(g, k, x, y, o = {}) {
   if (o.edge) { const m = li ? 3 : 2; for (const [a, b] of [[-m, 0], [m, 0], [0, -m], [1 - m, 1 - m], [m - 1, 1 - m]]) parts([a, b, SHADE]); }
   if (li) {
     // the light: a ring on the block, what floats behind, and a rim of whole pixels that breathes in three steps
-    const c = hue(li, T), a = g.globalAlpha; g.save(); g.translate(x, y); ring(g, 0, 0, 16 + (li.r > 3 ? Math.round(fr(T * 0.8) * 5) : 0), c, a * (0.5 + li.r * 0.1), li.r < 2 ? 1 : 0, T * 0.5, 0.45); bits(g, li, T, h, true); g.restore();
-    if (li.r > 0 || li.n > 2) { g.globalAlpha = a * [0.4, 0.6, 0.85, 0.6][((T * 4) | 0) % 4] * Math.min(1, 0.55 + li.r * 0.12); if (li.r > 3) for (const [m, n] of [[-2, 0], [2, 0], [0, -2], [-1, -1], [1, -1]]) parts([m, n, li.d]); for (const [m, n] of [[-1, 0], [1, 0], [0, -1]]) parts([m, n, c]); } g.globalAlpha = a;
+    const c = hue(li, T), a = g.globalAlpha; g.save(); g.translate(x, y); ring(g, 0, 0, 16 + (li.r > 3 ? Math.round(fr(T * 0.8) * 5) : 0), c, a * (0.5 + li.r * 0.1), li.r < 2 ? 1 : 0, T * 0.5, 0.45); bits(g, li, T, h, true, o.few); g.restore();
+    if (li.r > 0 || li.n > 2) { g.globalAlpha = a * [0.4, 0.6, 0.85, 0.6][((T * 4) | 0) % 4] * Math.min(1, 0.55 + li.r * 0.12); if (li.r > 3 && !o.few) for (const [m, n] of [[-2, 0], [2, 0], [0, -2], [-1, -1], [1, -1]]) parts([m, n, li.d]); for (const [m, n] of [[-1, 0], [1, 0], [0, -1]]) parts([m, n, c]); } g.globalAlpha = a;
   }
   parts([0, 0]); if (o.over > 0) for (const [m, q] of [[7, 0.3], [0, 0.36]]) { const a = g.globalAlpha; g.save(); g.beginPath(); g.rect(x - 70, y - Math.round(o.over) - m, 140, Math.round(o.over) + m + 16); g.clip(); g.globalAlpha = a * q; parts([0, 0, SHADE]); g.restore(); }
-  if (li) { g.save(); g.translate(x, y); bits(g, li, T, h, false); if (li.f) for (let q = 0; q < 3; q++) { const u = Math.floor(T * 3 + q * 0.33), a = fr(T * 3 + q * 0.33); if (a > 0.7) continue; const X = Math.round((hash(u, q, 1) - 0.5) * 36), Y = Math.round(-hash(u, q, 2) * h), r = a < 0.35 ? 2 : 1; g.fillStyle = HUES[(u + q) % HUES.length]; g.fillRect(X - r, Y, r * 2 + 1, 1); g.fillRect(X, Y - r, 1, r * 2 + 1); } g.restore(); }
+  if (li) { g.save(); g.translate(x, y); bits(g, li, T, h, false, o.few); if (li.f) for (let q = 0; q < 3; q++) { const u = Math.floor(T * 3 + q * 0.33), a = fr(T * 3 + q * 0.33); if (a > 0.7) continue; const X = Math.round((hash(u, q, 1) - 0.5) * 36), Y = Math.round(-hash(u, q, 2) * h), r = a < 0.35 ? 2 : 1; g.fillStyle = HUES[(u + q) % HUES.length]; g.fillRect(X - r, Y, r * 2 + 1, 1); g.fillRect(X, Y - r, 1, r * 2 + 1); } g.restore(); }
   const st = starsOf(o.lv || 0); for (let q = 0; q < st; q++) stud(g, x + Math.round((q - (st - 1) / 2) * 8), y + 8);
   return s;
 }

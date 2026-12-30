@@ -11,7 +11,7 @@ export function lesson(t, w) {
   const p = t.p(w), K = known(t), B = w.phase === 'build', M = t.mode; if (!p || p.down || w.isTown || w.shaking || M === 'bag') return null; const c = p.deck?.hand.length, mine = w.blocks.length;
   if (B && !K.block && c) return M === 'block' ? { s: 'Put it on the dotted line', k: 'ok' } : { s: 'The dead follow the dotted line. Block it!', k: 'block' };
   if (B && !K.tower && mine && p.cash >= Math.min(...t.towers(p).map((k) => w.towerCost(p, k)))) return M === 'tower' ? { s: 'Stand it on a block', k: 'ok' } : { s: 'Now a tower. Towers stand on blocks', k: 'tower' };
-  if (M !== 'play') return null; if (!K.shake && w.shakeM >= 1 && w.players.filter((q) => q.on && !q.down).length > 1) return { s: 'Meter full! Stand by a friend and press', k: 'shake' };
+  if (M !== 'play') return null; if (!K.shake && w.shakeM >= 1) return { s: w.players.filter((q) => q.on && !q.down).length > 1 ? 'Meter full! Stand by a friend and press' : 'Meter full! Shake hands with your pet', k: 'shake' };
   if (!B) return null; if (!K.ready) return p.ready ? null : { s: 'All set? Call them in', k: 'ready' }; if (t.P.packs.length && !t.P.stats.packs) return { s: 'You have packs. Rip one!', k: 'info', tab: 'packs' };
   if (w.stash.hp < w.stash.max * 0.8 && p.cash >= w.repairCost()) return { s: `The stockpile is hurt. Mend it: $${w.repairCost()}`, k: 'info', tab: 'supplies' };
   const n = points(t.P); if (n > 0) return { s: `${n} skill point${n > 1 ? 's' : ''} to spend`, k: 'info', tab: 'skills' }; if (!K.zoom && w.wave > 1 && !t.isTouch) return { s: 'See the whole map', k: 'zoom' }; return null;

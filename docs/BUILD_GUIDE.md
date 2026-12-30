@@ -7,7 +7,8 @@ There is nothing to compile. Needed: [Node.js](https://nodejs.org) 22 or later, 
 | | |
 |---|---|
 | Play | double-click `PLAY.bat`, or `sh play.sh`, or `node server.js --open` |
-| Another port | `node server.js --port 8080` |
+| Never start it by hand (Windows) | once: `node tools/autostart.mjs on`; `off` takes it back. How it works: [NETWORK.md](NETWORK.md#starting-by-itself) |
+| Another port | `node server.js 8080` |
 | Only for looking at files | any static web server on this folder works too, without network play and the second save copy |
 
 `index.html` cannot be opened straight from the disk: browsers do not load modules from there.

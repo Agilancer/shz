@@ -32,6 +32,7 @@ Every sprite is painted by code. There are no hand-imported images anywhere in t
 - **The light of cards** is the one exception to "never bloom": a tower with cards has a hard-edged halo and particles in the colour of the card, because that is what the card was bought for. It lies behind and under the tower, never over a face, and is gone in a second when the tower is sold.
 - **Show light lies on the floor**: disco beams, the fever, the headliner's laser. A third as strong between waves. What does cross people (the Satellite's strike) is a thin hot thread in a veil one can see them through.
 - **Being hit** shows as a warm one-pixel rim and a slight lift for three frames, never as a white hole, and neighbours do not flash in the same frame. Summons too.
+- **Lamps, shots and card light are laid on as `screen`**, so sixty lit towers stay sixty towers; only blasts and beams really add (`lighter`). With more than fifteen lit towers in view each shows its best card only.
 - **Flashes do not add up**: blasts of one colour close together share one light, and three different ones are enough anywhere. A crowd may be lit, never erased.
 - **Nobody loses themselves**: whoever stands in smoke or behind a glass tower keeps a one-pixel line in their own colour.
 

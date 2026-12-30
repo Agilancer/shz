@@ -5,6 +5,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fights } from './fights.mjs';
 import { specFor } from './play.mjs';
 import { World, DT } from '../src/sim/world.js';
+import { tune } from '../src/sim/towers.js';
 import { TOWERS, TOWER_IDS } from '../src/data/arsenal.js';
 import { TOWER_TREES, treeGives } from '../src/data/trees.js';
 import { RANKS, RANK_AT, STAR_AT, tierOf, starsOf } from '../src/data/ranks.js';
@@ -18,6 +19,10 @@ export default {
   'a trick for every so many shots waits for those shots'() {
     // a new tower whose gun is held: whoever stands in front of it must not be touched
     let n = 0; for (const k of TOWER_IDS) RANKS[k].forEach((r, i) => { if (!r.sp?.n) return; n++; const w = new World({ map: 'mall', diff: 'normal', wave: 1, seed: 9, specs: [specFor(TOWERS[k].cls)], sandbox: 1 }); delete w.players[0].pet; w.players[0].guns.forEach((g) => { g.k = 1e-9; }); w.players[0].x = 200; w.phase = 'fight'; w.queue = [{ t: 1e9 }]; w.addBlock({ cells: [[31, 12]], b: 'brick', lv: 1, own: 0 }); w.rebuild(); const t = w.addTower({ k, x: 31, y: 12, own: 0, lv: RANK_AT[i + 1] }); for (let q = 0; q < 6; q++) w.addFoe('shambler', (30 + q * 0.5) * 32, 10.5 * 32, { hp: 50 }); for (let q = 0; q < 90; q++) { t.cd = 9; w.step([{}], DT); } assert.equal(t.done, 0, `${k}: ${r.n} goes off by itself`); assert.equal(w.shots.length, 0, k); }); assert(n > 9);
+  },
+  'banners lift the towers around them, never each other'() {
+    // six in a row, worked out again and again: what they give may not grow by being worked out
+    const w = new World({ map: 'mall', diff: 'normal', wave: 1, seed: 9, specs: [specFor('soldier')], sandbox: 1 }); w.addBlock({ cells: Array.from({ length: 7 }, (_, i) => [28 + i, 12]), b: 'brick', lv: 1, own: 0 }); w.rebuild(); const g = w.addTower({ k: 'gatling', x: 31, y: 12, own: 0, lv: 1 }), B = [28, 29, 30, 32, 33, 34].map((x) => w.addTower({ k: 'banner', x, y: 12, own: 0, lv: 7 })), again = () => { for (const t of w.towers) tune(w, t); }; again(); again(); const gun = g.S.tDmg, flag = B[1].S.tDmg || 0; for (let i = 0; i < 40; i++) again(); assert(gun > 0.5, 'a banner lifts the gun beside it'); assert.equal(g.S.tDmg, gun); assert.equal(B[1].S.tDmg || 0, flag);
   },
   async 'every rank changes what the tower does'() { const L = []; for (const k of TOWER_IDS) for (let r = 1; r < 4; r++) L.push([`${k}: ${RANKS[k][r - 1].n}`, { k, lv: RANK_AT[r] }, { k, lv: RANK_AT[r], less: r }]); assert.deepEqual(await idle(L), []); },
   async 'every talent changes what the tower does, the big and the small'() { const L = []; for (const k of TOWER_IDS) { const had = new Set(); for (const n of TOWER_TREES[k].nodes) { if (n.k === 'heart') continue; const g = treeGives(TOWER_TREES[k], [n.id]), id = Object.keys(g.mods) + '|' + Object.keys(g.x); if (n.k === 'small' && had.has(id)) continue; had.add(id); const o = g.mods.luck ? { k, lv: 9 } : { k }; /* luck shows on the fallen, so somebody has to fall */ L.push([`${k}: ${n.n}`, { ...o, mods: times(g.mods, 3), x: g.x }, o]); } } assert.deepEqual(await idle(L), []); },
