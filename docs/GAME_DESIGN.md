@@ -80,7 +80,7 @@ Guns: `rifle` **Handshaker**, `shotgun` **Door Knocker**, `minigun` **Last Word*
 | `mortar` | **Mortar Pit** | lobs over everything, any range but its own feet; craters slow |
 | `razor` | **Razorwire Spool** | fires no shots: unrolls wire along the path beside it that shreds and slows |
 | `dragon` | **Dragonmouth** | a cone of fire that leaves burning ground |
-| `banner` | **Rally Banner** | an aura: nearby towers and players hit harder and faster; drums on boss waves |
+| `banner` | **Rally Banner** | an aura: nearby towers and players hit harder and faster; drums on boss waves. Banners never lift each other |
 | `bertha` | **Big Bertha** | one colossal shell every few seconds at the biggest thing alive |
 
 ### Engineer: *let the machines do it*

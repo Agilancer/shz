@@ -22,6 +22,12 @@ export default {
     for (const c in CLASSES) for (const k of CLASSES[c].towers) {
       const w = world({ map: 'mall', specs: [specFor(c)] }), p = w.players[0]; p.cash = 1e6; p.x = 5000; p.on = false; w.phase = 'fight'; w.queue = [{ t: 1e9, k: 'shambler', x: 0, y: 0 }]; w.addBlock({ cells: [[31, 12], [32, 12], [31, 15]], b: 'brick', lv: 1, own: 0 }); w.rebuild(); const t = w.addTower({ k, x: 31, y: 12, own: 0 }); if (k === 'gate') w.addTower({ k, x: 31, y: 15, own: 0 }); for (let i = 0; i < 8; i++) w.addFoe('shambler', 31.5 * 32 + (i - 4) * 14, 9.5 * 32 + (i % 3) * 10, { hp: 4 }); const f0 = w.foes.reduce((a, f) => a + f.hp, 0); let marks = 0; for (let i = 0; i < 60 * 9; i++) { w.step([{}], DT); for (const f of w.foes) if (f.mark) marks++; w.events.length = 0; } const lost = f0 - w.foes.reduce((a, f) => a + f.hp, 0); if (k === 'eye') assert(marks > 20, 'eye marks'); else if (k === 'banner') { assert.equal(w.towers.length, 1); } else if (k === 'diner') assert(p.cash > 1e6, 'the lunch counter earns'); else assert(lost > 5, `${k} did ${lost}`); assert(t.S);
     } },
+  'a handshake across a car or a hedge leaves nobody inside it'() {
+    let n = 0; for (const map of MAP_IDS) { const w = world({ map, specs: [specFor('soldier'), specFor('ninja', 0, 1)] }), G = w.grid, [p, q] = w.players, clear = (x, y) => { const i = G.at(x, y); return i >= 0 && G.c[i] < 2; };
+      for (let i = 0; i < G.c.length; i++) for (const [dx, dy] of [[27, 0], [0, 27], [27, 27]]) { if (G.c[i] < 2) continue; const x = (i % G.w) * 32 + 16, y = ((i / G.w) | 0) * 32 + 16, L = [[x - dx, y - dy], [x + dx, y + dy]]; if (!L.every(([X, Y]) => [[0, 0], [9, 0], [-9, 0], [0, 9], [0, -9]].every(([c, d]) => clear(X + c, Y + d)))) continue;
+        [[p.x, p.y], [q.x, q.y]] = L; w.shaking = null; w.shakeM = 1; assert(w.act(0, { c: 'shake' }).ok); w.step([{}, {}], DT); w.events.length = 0; n++; for (const o of w.players) assert(clear(o.x, o.y), map + ' ' + x + ',' + y); } }
+    assert(n > 300, 'only ' + n);
+  },
   'a boss that falls fills the ultimate and the handshake like anybody else'() {
     for (const k of BOSS_IDS) { const w = world({ map: 'mall' }), p = w.players[0]; w.phase = 'fight'; w.queue = [{ t: 1e9 }]; p.ult = 0.1; w.shakeM = 0.1; const f = w.addFoe(k, 31.5 * 32, 8 * 32, { boss: 1 }); hurt(w, f, 1e9, { p: 0 }); assert(f.dead, k); assert(p.ult > 0.1 && p.ult <= 1, `${k}: ultimate ${p.ult}`); assert(w.shakeM > 0.1 && w.shakeM <= 1, `${k}: handshake ${w.shakeM}`); }
   },

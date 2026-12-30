@@ -55,7 +55,7 @@ export const TOWERS = {
   dragon: { cls: 'soldier', n: 'Dragonmouth', cost: 130, ai: 'flame', dmg: 9, rate: 10, range: 106, arc: 0.55, el: 'fire', head: 1, sfx: 'flame', d: 'A cone of fire that leaves the ground burning.' },
   banner: { cls: 'soldier', n: 'Rally Banner', cost: 120, ai: 'aura', dmg: 0, rate: 1, range: 104, aura: { tDmg: 0.22, tRate: 0.15 }, sfx: 'drum', d: 'Towers and players near it hit harder and faster.' },
   bertha: { cls: 'soldier', n: 'Big Bertha', cost: 320, ai: 'lob', dmg: 250, rate: 0.085, range: 420, min: 90, splash: 84, shot: 'shell', head: 1, big: 1, el: 'fire', target: 'strong', sfx: 'bertha', d: 'One colossal shell at the biggest thing alive.' },
-  coil: { cls: 'engineer', n: 'Arc Coil', cost: 90, ai: 'chain', dmg: 17, rate: 1.1, range: 116, chain: 4, el: 'shock', sfx: 'zap', d: 'Lightning that leaps from body to body.' },
+  coil: { cls: 'engineer', n: 'Arc Coil', cost: 90, ai: 'chain', dmg: 20, rate: 1.1, range: 116, chain: 4, el: 'shock', sfx: 'zap', d: 'Lightning that leaps from body to body.' },
   factory: { cls: 'engineer', n: 'Tank Bot Factory', cost: 150, ai: 'spawn', dmg: 36, rate: 1, range: 130, unit: 'tankbot', max: 2, every: 7, uhp: 190, sfx: 'clank', d: 'Builds tank bots that march out and hold the dead in place.' },
   cryo: { cls: 'engineer', n: 'Cryo Vent', cost: 100, ai: 'pulse', dmg: 11, rate: 0.8, range: 88, chill: 0.34, el: 'ice', sfx: 'ice', d: 'Chills all around it. Enough chill freezes; the frozen shatter.' },
   magnet: { cls: 'engineer', n: 'Magnet Crane', cost: 140, ai: 'pull', dmg: 60, rate: 0.4, range: 150, head: 1, pull: 90, sfx: 'magnet', d: 'Yanks the dead back along the path. Pulls coins to you.' },

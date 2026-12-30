@@ -32,7 +32,7 @@ A tower **stands on the block's raised top**, never over the whole picture of th
 **blocks** twenty-two brick types that join up, five kinds of critical square.
 **fx** shots, blasts, flames, clouds, gibs, pools, pickups, marks.
 **world**, **town** floors, walls, roofs, props, parallax layers, buildings.
-**cards** card faces, packs, icons, panels, the logo.
+**cards** card faces, packs, icons, panels, the logo. The people on the packs are in `sellers.mjs`: whoever sells the pack, as they stand in town.
 
 ## The critics
 Reviewers who look only at rendered pictures, real play and running code: one for the game, one for the pictures, one for the works underneath. Verdict: APPROVE or REVISE with a ranked list. They get as many rounds as they need; what is still open is written down. The log is `CRITICS.md`.

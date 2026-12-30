@@ -21,7 +21,7 @@ Pilot.prototype.drawTouch = function (g, w, st, R, sc) {
   } else if (M === 'block') { knob('ok', rx - 46, by - 52, 32, { hot: this.tr?.ok, label: 'PLACE', off: !this.tr?.ok }); knob('rot', rx - 118, by - 44, 25, { icon: 'ic_rotate', label: 'TURN' }); knob('hold', rx - 106, by - 104, 20, { icon: 'ic_swap', label: 'SWAP' }); knob('back', rx - 42, by - 124, 22, { icon: 'ic_close' }); knob('sell', rx - 166, by - 88, 18, { label: 'LIFT', off: w.phase !== 'build' }); this.cards(g, p, rx - 104, R.y + 50, 58, sc, false); }
   else if (M === 'tower') { const t = w.towerAt(this.cx, this.cy), b = w.blockAt(this.cx, this.cy), k = this.towers(p)[this.sel]; knob('back', rx - 42, by - 124, 22, { icon: 'ic_close' }); if (!t) knob('ok', rx - 46, by - 52, 32, { hot: !!b && p.cash >= w.towerCost(p, k), label: 'BUILD', off: !b }); this.towerBar(g, w, p, R, { right: false, top: false }, R.x + (R.w - 236) / 2, by - (t ? 0 : 4), 236, 0, sc); void TOWERS; }
   let y = R.y + 56; for (const q of this.toast) { text(g, q.s, R.x + 8, y, { color: q.c, outline: '#170c28' }); y += 11; }
-  { const q = lesson(this, w); if (q) whisper(g, this, q, R.x + R.w / 2, R.y + (w.phase === 'build' ? 112 : 60), 0.5); }
+  { const q = lesson(this, w); if (q) { const slim = R.w < 560, B = w.phase === 'build'; whisper(g, this, q, R.x + R.w / 2, R.y + (slim ? (B ? 148 : 106) : B ? 112 : 60), 0.5); } /* under the wave panel, wherever that is */ }
   this.fingers(g, R, sc, col); this.shaking(g, w, st, R, sc); this.im.end(); void TILE;
 };
 /** In town: walk, talk, open the backpack. */

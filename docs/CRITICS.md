@@ -152,6 +152,29 @@ Thirteen of fourteen solved. What it found this time:
 | The album had no pictures | Everything ever found, each in the best frame it came in |
 | "Combine cards 1 times" | "Combine cards once" |
 
+### Critic one, the game: REVISE
+
+Everything from round one solved. One big fault, four small ones:
+
+| What was wrong | What was done |
+|---|---|
+| Rally Banners lifted each other, and every new tower gave the loop another turn: five of them made a gun hundreds of times too strong | A banner takes nothing from other banners. A test works six of them out forty times |
+| Left and right jumped out of the row in "Where tonight?" and on some pages | Sideways goes along the row first, and at its end only to what lies on that side |
+| Somebody alone was never told that the handshake works with their pet | The whisper, the words over the hero, the tip after losing and the supplies page say so |
+| New engineers lose to the first boss of the mall more often than anybody else | The Arc Coil hits harder (17 to 20). Over 80 games a new engineer lost 24 to that boss, now 9 |
+| Descriptions cut off in the hero maker, thumbnails without feet | Already done for critic two, who saw a newer copy |
+
+### Critic three, the works underneath: REVISE
+
+All seven from round one solved. Four new ones, two of them older than this work:
+
+| What was wrong | What was done |
+|---|---|
+| "Try wave N again" gave back an empty hand: the save pointed at the deck that went on being played | The save is a copy. A test plays on after it and then goes back |
+| Sixty towers full of cards burned to pure white | Lamps, shots and card light are laid on as "screen", which never adds up to white. Blasts still do |
+| Card light was the dearest thing to draw on a phone | More than fifteen lit towers in view, and each shows its best card only: 56 to 44 ms a frame on a slowed-down phone, 30 to 24 on a full desktop screen |
+| After a handshake across a car or a hedge both stood inside it | They meet where both have room. 1,332 handshakes across every obstacle of the three places: 1,225 people inside before, none now |
+
 ## Round three
 
 ### Critic two, the pictures: REVISE, narrowly
@@ -168,3 +191,23 @@ Thirteen of fourteen solved, one partly. What it found this time:
 | "LEVEL 2!" four times at once | One "LEVEL UP!" for all of them, in the middle |
 | Towers page with four players: names cut, words on the frame, the tower on a card slot | Names on two lines, slots beside the tower, the button beside the heading |
 | The Engineer's wings were cut off at the sides of the portrait | A wider portrait, and wings may stick out like hats |
+
+## Round four
+
+### Critic two, the pictures: REVISE, narrowly
+
+All eight solved. Four faults on the upright phone, now that it can be read, and one in the shops:
+
+| What was wrong | What was done |
+|---|---|
+| What a tower does ran off the side of an upright phone | As many lines as it takes, beside the round buttons |
+| Ripped cards covered each other on a narrow screen | Two rows, three and two |
+| With three or four players some shops left out their workbench without a word | It stands beside the packs where there is no room below |
+| Two packs covered each other in a narrow shop; map cards, album rewards and the first hint ran into something | The packs get the whole width and the buttons go below; shorter words; rewards on two lines; the hint sits under the next wave |
+| "Golden" five times on top of itself | A word over the dead is left out where it would cross another |
+| What a level gives was gold on its first line and grey on its second | The level and its name in gold, everything it does in one colour |
+
+## Asked for by the owner: the packs
+
+The people on the packs had long bare necks and did not look like the people in town. All eight are modelled again: the head rests on the shoulders, and face, hair and
+clothes are those of whoever sells the pack.

@@ -2,7 +2,7 @@
 
 ## For players
 
-1. One computer runs `PLAY.bat` (Mac, Linux: `sh play.sh`). Its title screen shows an address, for example `192.168.1.20:7777`, and a square camera code.
+1. One computer runs `PLAY.bat` (Mac, Linux: `sh play.sh`), or has it [start by itself](#starting-by-itself). Its title screen shows an address, for example `192.168.1.20:7777`, and a square camera code.
 2. Phones, tablets and other computers on the same Wi-Fi or cable open that address, or point their camera at the square.
 3. Sit down on the title screen of the other device and choose *Join*. Everybody walks about the same Hollow and goes into the same run.
 
@@ -17,6 +17,16 @@
 
 **Saves.** Every hero lives on the device it was made on, so it can be played alone there. The computer that runs the server keeps a second copy in `saves/`;
 of two copies the later one wins. A device whose storage was wiped finds its heroes under "Kept on the host's computer".
+
+## Starting by itself
+
+On Windows, `node tools/autostart.mjs on`, once, on the computer that is on the most. After that nobody starts anything: whoever wants to play opens the address in a browser,
+also on that computer (`http://localhost:7777`). A bookmark or "add to home screen" makes it one tap.
+
+- It is one shortcut in that person's Startup folder. It begins when they sign in, has no window and waits at port 7777. `node tools/autostart.mjs` says how it stands, `off` takes it away again.
+- If a game was started by hand, the one in the background waits and takes over when that one ends. `PLAY.bat` notices it and only opens the page.
+- The computer has to be awake. The number in the address can change when the router hands out new ones; the name (`http://<name of the computer>.local:7777`) stays, but some older phones do not know names.
+- New pictures, maps and rules are there after loading the page again. A change to `server.js` itself needs `off` and `on`.
 
 ## How it works
 
