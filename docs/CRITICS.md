@@ -1,7 +1,12 @@
-# The two critics
+# The critics
 
-Two reviewers looked at the running game, not at promises: one with the eyes of thirty years of making 2D games, one with thirty years of pixel art and animation.
-Both were played by Claude, each on its own, with nothing but the repository and a browser. The owner's rule: **no more than three rounds each**, then move on.
+Reviewers look at the running game, not at promises: one with the eyes of thirty years of making 2D games, one with thirty years of pixel art and animation, and since December 2026 a third who looks at the works underneath: rules, saves, network, speed.
+All are played by Claude, each on its own, with nothing but the repository and a browser. The owner's rule since December 2026: **as many rounds as it takes, over the whole game**. (Before that it was three at most.)
+
+- [The first game](#the-first-game): two critics, two rounds
+- [Growing towers and three new classes](#growing-towers-and-three-new-classes): three critics
+
+# The first game
 
 ## Critic one: the game
 
@@ -69,3 +74,97 @@ Ten of twelve solved, two half. No blockers. What was left:
 | The Landlord's sign read backwards when he walked left, and so did every V | Marked figures are baked for both directions, see the art directive |
 
 Both critics approved in their second round, so there was no third.
+
+# Growing towers and three new classes
+
+Every tower changes with its level and its talents, cards give light, the witch, the chef and the headliner arrive, the helicopter flies above the roofs.
+
+## Round one
+
+### Critic one, the game: REVISE
+
+| What was wrong | What was done |
+|---|---|
+| A trick for "every fifth shot" went off sixty times a second until the tower's first shot | A tower counts from nought. A test holds every such trick to it |
+| Making a hero named the class far from its sentence, and guns and towers could not be read | The sentence stands under the class; guns and towers are two stops one can go through, with name and what they do |
+| Nine new bricks had no colour of their own on their cards | They have |
+| "Flambé" has a letter the pixel type does not know | "Up in Flames" |
+| The training page promised another percentage than the game gives | It reads the number the game uses |
+| Thirty-six big talents had no picture | They have |
+| The tip about the handshake, and "You keep all of it" after keeping nothing | Both say what is true |
+| One could not see what a tower had learnt | Its card says so |
+| `tools/balance.mjs` played careers without tower cards | It puts them in |
+
+Told to leave alone: the moment a tower steps up, the picture of its four bodies, the coach's lines, refusals at the spot, the handshake panel, the four corners, the screen for a lost controller, the Hollow.
+
+### Critic two, the pictures: REVISE
+
+| What was wrong | What was done |
+|---|---|
+| Towers in a column ran into one lump | A plum edge round whoever stands in front, shade on what it covers |
+| Stars sat on a plate over the block's face | Brass studs in its rim |
+| A hero who was hit turned white | A warm rim and a slight lift, three frames |
+| Disco beams, the fever and the show beam lay over faces | They lie on the floor, and are quiet between waves |
+| The crystal ball's beam was a plain line | It is painted crystal |
+| Popcorn on the ground looked like blood | It is the colour of popcorn |
+| Shop signs lay over people | They are sorted with the figures |
+| The helicopter's beam ran past its pool of light | It ends on the near edge |
+| Numbers and words lay on each other | A word moves up |
+| Razorwire, Mortar, Diner, Toaster and Haunted Grave changed too little at some steps | A fence, a rack of shells, a parasol, slices of toast, and the stone stays in front |
+| Tower list without feet, whisper on the bar, "Wave" under the V | Room for all three |
+
+Told to leave alone: how all the other towers grow, talent parts, the light of cards, heroes and guns, the helicopter, bosses, gore, title, town and maps.
+
+### Critic three, the works underneath: REVISE
+
+| What was wrong | What was done |
+|---|---|
+| **The first boss that fell broke its killer's ultimate for the rest of the run**, and the handshake with it. A boss has no price, and the meters counted on one | It counts like a small crowd. A test over every boss |
+| The same tricks without a shot, after loading too | As above |
+| Big fights fell below sixty frames: beams and rings were laid square by square | They are filled in one go, and words are written once and kept. The heaviest scene went from 29 to 21 ms, below the game before all this |
+| Walkers could be thrown far off the map | One tile, no further |
+| A block under another was lost after loading | It is saved with the one on top |
+| A headliner who left during the fever went on hitting | The ultimate ends with the leaving |
+| Two tests that could never fail | They can now |
+
+Sound: 84 random runs without a crash, no way ever closed, nothing hurt that must not be hurt, no memory lost in ten minutes, old saves and saved runs come back whole, the network holds.
+
+## Round two
+
+### Critic two, the pictures: REVISE
+
+Thirteen of fourteen solved. What it found this time:
+
+| What was wrong | What was done |
+|---|---|
+| Many blasts on one spot burned white, worst with the Engineer | Flashes of one colour close together share one light, three different ones are enough anywhere, and the third blast on a spot in a fifth of a second is a small one |
+| The hero maker opened scrolled past its own top | It opens at the top, with "That's me" chosen |
+| What a gun or a tower does was cut off in the middle of a sentence | The list makes room for the longest sentence |
+| The list of towers in the book cut off their feet | Each is a small picture of the whole tower |
+| Summons turned into a white cut-out when hit | A warm rim and a slight lift, like people |
+| The Sniper vanished in their own smoke, and people melted into a glass tower | Thinner smoke, and a line in the player's colour round whoever stands in smoke or behind glass |
+| Notes flew across the Headliner's face | They rise beside the head |
+| Words at the cursor and names were tiny with the camera far out | They are as big as the words in the corners |
+| The name of the town lay on the fountain | It is said on arrival and then fades |
+| The light out of a pack was blunt rods | Rays that run out to a point |
+| The plate over a card's name touched the name | Two pixels higher |
+| The frame of the portrait ran behind the buttons, and tall hats were cut | A shorter frame, and a hat may stick out over it |
+| The album had no pictures | Everything ever found, each in the best frame it came in |
+| "Combine cards 1 times" | "Combine cards once" |
+
+## Round three
+
+### Critic two, the pictures: REVISE, narrowly
+
+Thirteen of fourteen solved, one partly. What it found this time:
+
+| What was wrong | What was done |
+|---|---|
+| The standard gun's picture stuck out of its panel on the gear page, and with four players the text fell out below | The picture fits the panel, and is half as big where there is little room |
+| On a phone held upright everything was half the size it should be | A narrower page with letters as big as on a phone lying down; the wave has its place under the corner |
+| The light out of a torn pack was short and always green | It has the colour of the best card in the pack, twice as long, white at the root |
+| Long words ran into the frame on the best cards | A long word ends before the frame |
+| The line round somebody behind a glass tower ran across the face of whoever stood in front | Whoever stands in front is cut out of it |
+| "LEVEL 2!" four times at once | One "LEVEL UP!" for all of them, in the middle |
+| Towers page with four players: names cut, words on the frame, the tower on a card slot | Names on two lines, slots beside the tower, the button beside the heading |
+| The Engineer's wings were cut off at the sides of the portrait | A wider portrait, and wings may stick out like hats |

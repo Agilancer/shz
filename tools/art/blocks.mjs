@@ -182,6 +182,7 @@ function arrow(p, a) {
   const b = (a.dir / 8) * TAU, C = cos(b), S = sin(b), c = 10; for (let y = 0; y < 20; y++) for (let x = 0; x < 20; x++) { const X = x + 0.5 - c, Y = y + 0.5 - c, f = X * C + Y * S, r = Math.abs(-X * S + Y * C), chev = (o) => f + r * 0.95 - o; let s = -1; for (const [o, k] of [[6.4, 0], [0.8, 1]]) { const d = chev(o); if (r < 7.2 && d < 0.8 && d > -3.4) s = Math.max(s, d > -0.6 ? 6 - k : d > -2.2 ? 5 - k : 2); } if (s >= 0) p.px(x, y, '$glow', s); }
 }
 const B = (paint, n = 1) => ({ flat: true, w: 32, h: H, ox: 0, oy: 0, variants: 16, clips: { idle: n }, look: { $a: 'cyan' }, paint }), sq = (paint, n, w = 32, o = {}) => ({ flat: true, w, h: w, ox: o.c ? w / 2 : 0, oy: o.c ? w / 2 : 0, clips: { idle: n }, paint, ...o });
+export { lay, J, wn, B };
 export default {
   blk_brick: B(brick), blk_barbed: B(barbed), blk_powder: B(powder, 4), blk_ammo: B(ammo), blk_conductor: B(conductor, 4), blk_coolant: B(coolant, 4), blk_battery: B(battery, 4), blk_toxin: B(toxin, 4), blk_neon: B(neon, 4), blk_smoke: B(smoke, 4), blk_scope: B(scope, 4), blk_bounty: B(bounty, 4), blk_marked: B(marked),
   ghost_ok: sq(ghostOk, 1), ghost_no: sq(ghostNo, 1), crit_rate: sq(crit('rate'), 8), crit_range: sq(crit('range'), 8), crit_crit: sq(crit('crit'), 8), crit_multi: sq(crit('multi'), 8), crit_damage: sq(crit('damage'), 8),

@@ -1,4 +1,4 @@
 // npm test: every check, no browser. Give names to run only some: node tests/run.mjs meta sim
 import { readdirSync } from 'node:fs';
-const want = process.argv.slice(2), here = new URL('.', import.meta.url), files = readdirSync(here).filter((f) => f.endsWith('.mjs') && !['run.mjs', 'play.mjs'].includes(f) && (!want.length || want.includes(f.slice(0, -4)))); let bad = 0, n = 0;
+const want = process.argv.slice(2), here = new URL('.', import.meta.url), files = readdirSync(here).filter((f) => f.endsWith('.mjs') && !['run.mjs', 'play.mjs', 'fights.mjs'].includes(f) && (!want.length || want.includes(f.slice(0, -4)))); let bad = 0, n = 0;
 await Promise.all(files.map(async (f) => { const m = (await import(new URL(f, here))).default; for (const [name, fn] of Object.entries(m || {})) { n++; const t = performance.now(); try { await fn(); console.log(`ok   ${f.slice(0, -4)}: ${name} (${Math.round(performance.now() - t)} ms)`); } catch (e) { bad++; console.log(`FAIL ${f.slice(0, -4)}: ${name}\n     ${e.stack?.split('\n').slice(0, 4).join('\n     ')}`); } } })); console.log(`${n - bad} of ${n} passed`); process.exit(bad ? 1 : 0);

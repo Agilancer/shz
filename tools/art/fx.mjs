@@ -4,7 +4,7 @@
 import { hash, noise, clamp, lerp } from './flat.mjs';
 import { V, turn, I3, rad } from './kit.mjs';
 import { mmul } from './clay.mjs';
-import { kit, mix, stripes, hazard, worn, band, HAND, X90, Z90, FLATM } from './towers.mjs';
+import { kit, mix, stripes, hazard, worn, band, HAND, X90, Z90, FLATM } from './towerkit.mjs';
 const sin = Math.sin, cos = Math.cos, PI = Math.PI, TAU = PI * 2, hyp = Math.hypot, F = Math.floor, mod = (a, n) => ((a % n) + n) % n, sm = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
 const LX = -0.55, LY = -0.72;                                                  // the moon, on a flat picture
 const scan = (p, fn) => { for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) { const t = fn(x + 0.5 - p.ox, y + 0.5 - p.oy, x, y); if (t) p.px(x, y, t[0], t[1]); } };
@@ -143,6 +143,7 @@ function levelup(p, a) { const i = a.i, t = i / 9, R = [4, 9, 13, 14, 14, 13, 12
 const fl = (paint, n, w, h = w, o = {}) => ({ flat: true, w, h, ox: w / 2, oy: h / 2, clips: { idle: n }, paint, ...o }), dir = (paint, w, n = 1, o = {}) => fl(paint, n, w, w, { dirs: 16, look: { $a: 'red' }, ...o });
 const gib = (paint, w = 40, n = 8, o = {}) => ({ w, h: w, ox: w / 2, oy: w / 2, pitch: 35, views: ['f'], yaw: { f: 0 }, clips: { idle: n }, look: { $skin: 'rot', $hair: 'hairInk', $a: 'denim', $b: 'olive', $eye: 'fire', $glow: 'cyan' }, paint, ...o });
 const pick = (paint, o = {}) => gib(paint, 40, 6, { oy: 26, pitch: 30, look: { $glow: 'cyan', $a: 'cyan' }, ...o });
+export { fl, dir, gib, pick, scan, lobes, hoop, outline, ball, at, spin, LX, LY };
 export default {
   boom_s: fl(boom(12, 8, 9, 3), 8, 34), boom_m: fl(boom(25, 10, 17, 5), 10, 70), boom_l: fl(boom(50, 12, 30, 9), 12, 134), shock: fl(shock, 6, 80), puff: fl(puffer(10, 6, { N: 7, r: 'hairWhite', seed: 2 }), 6, 36), dust: fl(puffer(10, 5, { N: 7, r: 'sand', seed: 5, sq: 0.6, up: 0.15, dark: 1 }), 5, 36, 28), spark: fl(spark, 4, 24),
   muzzle_s: dir(muzzle(13, 3.6), 36, 3), muzzle_m: dir(muzzle(21, 5.4), 56, 3), muzzle_l: dir(muzzle(35, 8.6), 92, 3), flame: fl(flame, 8, 32), burn: fl(burn, 6, 32, 36, { oy: 30 }),

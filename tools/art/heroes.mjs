@@ -331,6 +331,17 @@ const CHEST = {
     top(c, J, 'snow', { grow: 0.6 }); top(c, J, '$a', { grow: 1.1, hem: -2.6, open: (h) => h[0] > 0 && h[1] > 1.2 && Math.abs(h[2]) < (h[1] - 1.2) * 0.62, tone: (h, q, p) => { if (h[0] > 0 && h[1] > 0.6 && Math.abs(h[2]) < (h[1] - 0.4) * 0.62 + 0.7) return { r: '$b' }; if (h[0] > 0 && h[1] < -3.2 && Math.abs(Math.abs(h[2]) - 2.4) < 1.6 && (h[1] > -4 || Math.abs(Math.abs(h[2]) - 2.4) > 1.2)) return -2; return h[1] < -7 ? { r: '$b' } : crease(4, 0.5)(p); } }); sleeves(c, J, '$a', { to: 0.94, grow: 1.2, cuff: '$b', tone: crease(3) });
     strap(c, 'char', [C_(J, -2.6, 5, 2), C_(J, 2.6, 4.6, 3), C_(J, 5.2, 1.6, 2), C_(J, 5.4, -0.8, 1)], 0.55, { st: 'gloss' }); strap(c, 'char', [C_(J, -2.6, 5, -2), C_(J, 2.6, 4.6, -3), C_(J, 5.2, 1.2, -1.6), C_(J, 5.4, -0.8, 1)], 0.55, { st: 'gloss' }); c.body('steel', [c.ball(C_(J, 5.5, -2, 1), 1.15)], { st: 'metal' }); pin(c, C_(J, 4.9, 0.8, -3), ['aa', 'ba', 'aa'], { a: ['snow', 6], b: ['cyan', 3] }); pin(c, C_(J, -4.8, 0, 0), ['.aa.', 'aaaa', 'aaaa', '.aa.'], { a: ['snow', 6] }); pin(c, C_(J, -5, 0, 0), ['.a.', 'aaa', '.a.'], { a: ['red', 4] }); for (const [k, s] of SIDES) pin(c, at(J[k].up, [2.2, 0, 0]), ['.a.', 'aaa', '.a.'], { a: ['red', 4] }, { slack: 3.4 });
   },
+  chefcoat(c, J) {
+    const ch = loc(J.chest), seam = (h) => h[2] + 3 - Math.max(0, h[1] - 0.6) * 0.5, chk = (x, y) => ((Math.floor(x) + Math.floor(y)) & 1 ? { r: '$b', d: 0 } : { r: '$a', d: 0 });
+    // the coat: one half laid over the other, two rows of buttons
+    hem(c, J, '$b', { len: 6, r0: 5, r1: 6.8, open: 0.06, pleats: 4, fold: 0.3, wag: 0.6, trim: '$a', trimAt: 0.84 }); top(c, J, '$b', { grow: 1.5, hem: -0.6, tone: (h, q, p) => { if (h[0] > 0) { const e = seam(h); if (e > -0.5 && e < 0.5) return -3; } return h[0] < 0 && Math.abs(h[2]) < 0.35 ? -1 : crease(4, 0.45)(p); } });
+    sleeves(c, J, '$b', { to: 1.5, grow: 1.35, tone: crease(6, 0.6) }); for (const [k] of SIDES) cuff(c, J[k].el, J[k].hd, 0.5, '$a', 2.2, 1, { fl: 1.4 }); for (const u of [1.2, -1.2, -3.6]) for (const q of [-1.7, 2.3]) c.dots(C_(J, 5.2, u, q), [[0, 0, '$a', 2]], 3.4);
+    // a neckerchief, and half an apron in diner checks tied on over it
+    c.body('$b', [c.ring(C_(J, -0.4, 5.2, 0), 3.7, 1.1, mmul(J.chest.m, turn(0, 12, 0)), 1.7)], { cut: [c.egg(C_(J, 5.4, 5, 0), [3, 3, 1.4])] }); c.body('$a', [c.ring(C_(J, 0.5, 4.4, 0), 3.7, 1.05, mmul(J.chest.m, turn(0, -14, 0)), 1)], { tone: (p) => { const h = ch(p); return Math.sin(Math.atan2(h[2], h[0]) * 8) > 0.6 ? -1 : 0; } }); const K = C_(J, 4.8, 3.3, 0.2); for (const s of [-1, 1]) strap(c, '$a', [K, V.add(V.add(K, V.add(V.mul(J.chest.m[2], s * 1.6), [0.5, -1.9, 0])), wag(J, 1, 0.3))], 0.8, { st: 'cloth' }); c.body('$a', [c.egg(K, [1.2, 1.2, 1.4])], { d: 1 });
+    hem(c, J, '$a', { len: 8.4, r0: 5.3, r1: 7.4, pleats: 3, fold: 0.3, wag: 0.6, hole: (u) => u > 0.3 && u < 0.7, tone: (p) => (p[1] > 0.93 ? { r: '$a', d: -1 } : chk(p[0] * 18, p[1] * 4)) }); beltOf(c, J, '$a', { st: 'cloth', rr: 5, w: 1, u: 2 });
+    const Q = PL(J, -5.2, 2.2, 0); for (const s of [-1, 1]) { c.body('$a', [c.egg(V.add(Q, V.add(V.mul(J.pel.m[2], s * 2.4), [-0.4, 0.8, 0])), [1.2, 1.5, 2.3], turn(0, 0, s * -22))], { tone: (p, q) => (Math.abs(q.ny) < 0.16 ? -1 : 0) }); strap(c, '$a', [Q, V.add(Q, [-1.2, -2.6, s * 1.2]), V.add(V.add(Q, [-1.6, -5.4, s * 1.8]), wag(J, 1, 0.8))], 0.8, { st: 'cloth' }); } c.body('$a', [c.ball(Q, 1.2)], { d: 1 });
+    c.body('snow', [c.box(PL(J, 3.4, -1.4, -4.6), [1.7, 3, 0.7], 0.5, mmul(J.pel.m, turn(28, 0, 0)))], { tone: (p) => { const u = loc(J.pel)(p)[1]; return u < -2.6 && u > -3.4 ? { r: '$a', d: 1 } : 0; } });
+  },
 };
 const ch3 = (J, p) => loc(J.chest)(p)[1];
 const fist = (c, J, k, R, z = 1.34, o = {}) => (J.gun ? null : mitt(c, J, k, R, z, o));
@@ -458,6 +469,21 @@ const HELM = {
     const F = { o: hp(J, -0.05, 0.52, 0), m: mmul(J.head.m, turn(0, 4, 7)) }, lf = loc(F); brim(c, J, '$a', 0.52, 1.72, 1.56, { lift: 2, roll: 7, curl: 0.28, dip: 0.12, trim: '$b', in: '$a' }); c.body('$a', [c.egg(at(F, [0, 3.4, 0]), [r * 1.0, r * 0.72, r * 0.9], F.m), c.egg(at(F, [-1.4, 7, 0]), [r * 0.74, r * 0.36, r * 0.62], F.m)], { k: 3, cut: [c.egg(at(F, [1, 12.4, 0]), [r * 0.86, 3.2, 2], F.m), c.egg(at(F, [8.4, 9, 5.6]), [3.6, 3.4, 2.6], F.m), c.egg(at(F, [8.4, 9, -5.6]), [3.6, 3.4, 2.6], F.m)], ck: 1.4, mask: (p) => lf(p)[1] < 0, tone: (p) => { const u = lf(p)[1]; return u < 3.4 ? { r: '$b', d: u > 2.8 ? -1 : 0 } : 0; } });
     const f = at(F, [-1.6, 2, r * 0.98]); for (const [e, R, z] of [[0, '$glow', 1.5], [1, 'snow', 1.1]]) c.body(R, c.rope([V.add(f, [e, 0, e * 0.4]), V.add(V.add(f, [-3 + e * 1.6, 5, 1.6]), wag(J, 0.5, 0.6)), V.add(V.add(f, [-7 + e * 2, 9 - e, 2]), wag(J, 1, 0.8))], [0.6, z, 0.3]), { k: 0.6, tone: (p, q) => (Math.sin(p[1] * 2.4 - q.nx * 2) > 0.5 ? -1 : 0) });
   },
+  toque(c, J, a) {
+    // a stiff band, pleats standing up out of it, and a great soft cloud on top that has given up and hangs over one ear
+    const w = wag(J, 1, 1.3), F = { o: hp(J, -0.05, 0.6, 0), m: mmul(J.head.m, turn(0, 7, 4)) }, lf = loc(F), P = (f, u, q) => at(F, [f, u, q]), az = (p) => { const h = lf(p); return Math.atan2(h[2], h[0] + 0.01) / TAU + 0.5; };
+    c.body('$b', [c.lathe(P(0, 0, 0), [[3, r * 1.02], [9, r * 0.98], [15, r * 1.12]], F.m)], { k: 0, st: 'drape', tone: (p) => { const e = (az(p) * 15) % 1; return e < 0.26 ? -2 : e > 0.5 && e < 0.78 ? 1 : 0; } });
+    const puff = [c.egg(P(-0.6, 17.4, 0), [r * 0.98, 6.4, r * 0.98], F.m)]; for (let i = 0; i < 9; i++) { const t = (i / 9) * TAU + 0.3; puff.push(c.egg(P(Math.cos(t) * r * 0.92 - 0.4, 15.4 + (i % 2) * 1.6, Math.sin(t) * r * 0.92), [4.6, 4.8, 4.6], F.m)); } puff.push(c.ball(V.add(P(-6.4, 14.6, 9.6), V.mul(w, 0.5)), 5.4), c.ball(V.add(P(-8.4, 10.4, 11.6), w), 4));
+    c.body('$b', puff, { k: 1.5, st: 'drape', tone: (p) => { const h = lf(p), e = (az(p) * 9 + 0.4) % 1, n = noise(h[0] * 0.24 + 3, h[1] * 0.2, h[2] * 0.24); return h[1] < 15 && e < 0.2 ? -1 : n > 0.7 ? 1 : n < 0.3 ? -1 : 0; } });
+    c.body('$a', [c.lathe(P(0, 0, 0), [[-0.8, r * 1.1], [0, r * 1.17], [3.6, r * 1.17], [4.2, r * 1.1]], F.m)], { k: 0, st: 'cloth', tone: (p) => { const u = lf(p)[1]; return u > 2.9 ? 1 : u < 0.4 ? -1 : 0; } }); 
+  },
+  shades(c, J, a) {
+    // star glasses pushed up on the brow, over a rolled headscarf with its knot at the side
+    headband(c, J, '$a', 0.5, { k: 1.2, w: 1.35, fl: 1.4, lift: 5, roll: -5, tone: (p, q) => (Math.sin((q.x + q.y * 0.6) * 1.5) > 0.6 ? -1 : 0) }); const K = hp(J, -0.5, 0.46, 1.14); c.body('$a', [c.egg(K, [1.9, 1.8, 1.5])], { d: 1 });
+    for (const [l, q] of [[1, 0.6], [1.3, 2.4]]) { const w = [0.5, 1].map((t) => wag(J, t, 1.8)); c.body('$a', c.rope([K, V.add(V.add(K, [-2.8 * l, -3, q]), w[0]), V.add(V.add(K, [-4.4 * l, -8.4 * l, q * 1.5]), w[1])], [0.9, 1.5, 1.2]), { k: 0.8, tone: (p, q2) => (Math.abs(q2.nx * 0.7 - q2.ny * 0.3) < 0.14 ? -1 : 0) }); }
+    if (!J.back || J.lying) { const S5 = (R) => Array.from({ length: 10 }, (_, i) => { const t = (90 + i * 36) * rad, k = i & 1 ? R * 0.52 : R; return [Math.cos(t) * k, Math.sin(t) * k]; }); for (const s of [-1, 1]) { const m0 = mmul(J.head.m, turn(s * 16, 20, 0)), m = [m0[2], m0[1], V.mul(m0[0], -1)], o = hp(J, 1.1, 0.76, s * 0.5); c.body('$b', [c.slab(o, S5(6.4), 0.9, 0.5, m)], { k: 0, st: 'metal' }); c.body('$glow', [c.slab(V.add(o, V.mul(m0[0], 0.8)), S5(4.9), 0.6, 0.2, m)], { k: 0, st: 'gloss' }); } c.body('$b', [c.bar(hp(J, 1.18, 0.76, -0.12), hp(J, 1.18, 0.76, 0.12), 0.8)], { st: 'metal' }); }
+    for (const s of [-1, 1]) c.body('$b', [c.bar(hp(J, 0.8, 0.72, s * 0.92), hp(J, -0.1, 0.5, s * 1.24), 0.6)], { st: 'metal' });
+  },
 };
 
 // ---- capes
@@ -549,6 +575,13 @@ const BACK = {
   flag(c, J) {
     const A = C_(J, -5, -5.6, 2.4), T = V.add(V.add(A, [-3.4, 41, 1.6]), V.mul(wag(J, 1, 0.8), 0.6)), M = 'metal'; harness(c, J, 'leather', { metal: '$b' }); c.body('leather', [c.bar(V.add(A, [0, -0.6, 0]), V.mix(A, T, 0.13), 1.8, 2.1)], { st: 'leather', tone: (p) => (Math.abs(p[1] - A[1] - 3.4) < 0.5 ? { r: '$b', d: 1 } : 0) }); c.body('wood', [c.bar(A, T, 0.85, 0.75)], { tone: (p) => (Math.abs(((p[1] + 40) % 6) - 3) < 0.6 ? -1 : 0) }); c.body('$b', [c.ball(T, 1.6), c.egg(V.add(T, [0, 2.6, 0]), [1.1, 2.4, 1.1])], { k: 0.8, st: M }); const top_ = V.mix(A, T, 0.95), hh = 13.6, ln = 19, run = J.sw.run; c.body('$b', [c.bar(V.add(top_, [1.6, 0.4, -0.9]), V.add(top_, [-3, 0.4, 1.6]), 0.6)], { st: M });
     c.cloth('$a', (u, v) => { const w = Math.sin(u * 6.2 - J.sw.ph * (run ? 2 : 1)) * (0.5 + u * 2.2), sag = (run ? 1.2 : 4.6) * u * u; return V.add(top_, [-0.4 - u * ln * (run ? 0.86 : 0.62) + w * 0.4, -v * hh - sag + Math.sin(u * 5 - J.sw.ph * (run ? 2 : 1)) * u * 1.1, (J.back ? -1 : 1) * (0.8 + u * ln * 0.56 + w * 0.8)]); }, 34, 14, { in: '$a', hole: (u, v) => u > 0.8 && Math.abs(v - 0.5) < (u - 0.8) * 1.6, tone: (p) => { const [u, v] = p, x = u * 19, y = v * 13.6; if (v < 0.09 || v > 0.91) return { r: '$b' }; const e = [[5.2, 3], [7.2, 2.4], [9.2, 3]].some(([a, b]) => Math.abs(x - a) < 0.72 && y > b && y < 7) || (Math.abs(x - 7.2) < 2.8 && y >= 6.4 && y < 9.4) || (Math.abs(x - 7.4) < 1.9 && y >= 9.4 && y < 11) || (Math.abs(x - 11) + Math.abs(y - 6.8) < 1.3); if (e) return { r: '$b', d: 1 }; const w = Math.cos(u * 6.2 - J.sw.ph * (run ? 2 : 1)); return w > 0.75 ? 1 : w < -0.7 ? -1 : 0; } });
+  },
+  pan(c, J) {
+    // breakfast is still in it
+    const M = 'metal', m0 = J.chest.m, n = V.mul(m0[0], -1), t = 38 * rad, H_ = V.add(V.mul(m0[1], Math.cos(t)), V.mul(m0[2], -Math.sin(t))), Q = V.cross(H_, n), F = { o: C_(J, -6.6, -0.8, 0.4), m: [H_, n, Q] }, P = (f, u, q) => at(F, [f, u, q]), lf = loc(F);
+    strap(c, '$b', [C_(J, -3.6, 4.6, -3), C_(J, 1, 5.6, -3.6), C_(J, 4.9, 1.6, 0), C_(J, 3.6, -2.6, 3.8), C_(J, -2.6, -3.6, 4)], 0.85); c.body('$a', [c.ring(C_(J, 5.2, 1.4, 0), 0.9, 0.5, turn(0, 90, 0))], { st: M });
+    c.body('$a', [c.lathe(F.o, [[-1, 7.2], [0, 8.4], [2.4, 9.4], [2.9, 9.2]], F.m)], { k: 0, st: M, cut: [c.lathe(P(0, 0.8, 0), [[0, 7.4], [3, 8.6]], F.m)], ck: 0, tone: (p) => { const h = lf(p), d = Math.hypot(h[0], h[2]); return d < 7.6 && h[1] < 1.4 && h[1] > 0.2 ? { r: 'gun', d: -1 } : 0; } });
+    c.body('snow', [c.egg(P(-0.6, 1.3, 0.4), [4.2, 0.7, 3.8], F.m), c.egg(P(1.8, 1.2, -1.8), [2.6, 0.6, 2.8], F.m), c.egg(P(-2.4, 1.2, 2.6), [2.4, 0.6, 2.2], F.m)], { k: 1, st: 'gloss' }); c.body('sun', [c.egg(P(0, 1.9, 0), [2.1, 1.4, 2.1], F.m)], { st: 'gloss' }); c.body('$a', [c.bar(P(8.6, 1.6, 0), P(12, 1.8, 0), 1.3, 1.1)], { st: M }); c.body('$b', [c.bar(P(11.6, 1.8, 0), P(20, 2.4, 0), 1.35, 1.6)], { st: 'leather' }); c.body('$a', [c.ring(P(21.8, 2.5, 0), 1.3, 0.55, F.m)], { st: M });
   },
 };
 

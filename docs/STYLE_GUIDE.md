@@ -29,7 +29,11 @@ Every sprite is painted by code. There are no hand-imported images anywhere in t
 - Muzzle flashes, fires, lasers and lamps are light too, but the game adds them at run time (additive glows), never the sprite.
 - **Light in the world falls in clean, hard rings**, 13 of them, without a dither weave: a weave would lie over every face. Lamps of the place bloom a little.
   People, towers and shots light the ground but never bloom, or four friends standing together would turn white. One gun has one muzzle light.
-- **Being hit** shows as a warm one-pixel rim and a slight lift for three frames, never as a white hole, and neighbours do not flash in the same frame.
+- **The light of cards** is the one exception to "never bloom": a tower with cards has a hard-edged halo and particles in the colour of the card, because that is what the card was bought for. It lies behind and under the tower, never over a face, and is gone in a second when the tower is sold.
+- **Show light lies on the floor**: disco beams, the fever, the headliner's laser. A third as strong between waves. What does cross people (the Satellite's strike) is a thin hot thread in a veil one can see them through.
+- **Being hit** shows as a warm one-pixel rim and a slight lift for three frames, never as a white hole, and neighbours do not flash in the same frame. Summons too.
+- **Flashes do not add up**: blasts of one colour close together share one light, and three different ones are enough anywhere. A crowd may be lit, never erased.
+- **Nobody loses themselves**: whoever stands in smoke or behind a glass tower keeps a one-pixel line in their own colour.
 
 ## 3. Colour
 
@@ -53,6 +57,7 @@ Value plan for any screen: **ground dark to middle, enemies middle, heroes and p
 
 - **Outer line**: one pixel. Plum ink (`ink` 0) below and right; on the moonlit side the form's own darkest step, so the edge breathes.
 - **Inner lines**: where one form passes in front of another, the one behind drops two or three steps along *its own* ramp. Never draw black lines inside a figure.
+- **Towers in a column** cover each other. Whoever stands in front has a plum edge, two to three pixels, where somebody is behind, and the covered part of the one behind is in shade (`edge` and `over` in `src/render/towers.js`). Stars are brass studs in the rim of the block, never a plate on its face.
 - Hard clusters only. No blur, no anti-aliasing, no gradients, no dither on characters, no scaled or rotated bitmaps, no lone noisy pixels.
 
 ## 5. Shape
@@ -98,7 +103,7 @@ The dead keep their hair: eight dusty colours, dealt out by number, on the head 
 
 ## 10. Lettering and panels
 
-- 5 x 7 pixel type for reading, fat drawn capitals for titles (`src/core/font.js`). Titles are two-tone with a plum drop.
+- 5 x 7 pixel type for reading, fat drawn capitals for titles (`src/core/font.js`). It knows plain letters only: no accents. A word is written once and kept, so words may be many. Titles are two-tone with a plum drop.
 - Panels are dark indigo with a one-pixel lit top edge and the owner's player colour as trim. Rarity is always shown by colour **and** by pips, so nobody needs to tell colours apart.
 
 ## 11. Before you call it finished

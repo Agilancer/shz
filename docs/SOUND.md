@@ -30,7 +30,7 @@ library's own notes there are no samples, songs or voices of anybody else in it,
 | Herrington Hollow | `town_01` and `town_02` by turns, over `amb_town` |
 | A map | `<map>_build`; `<map>_fight_a` on odd waves, `_fight_b` on even ones; `<map>_boss` while a boss is about; `amb_<map>` underneath |
 | A gun | its `sfx` in `data/arsenal.js`; the ninja's Dragon Breath is `dragonlauncher`; an empty one `empty`, filled again `reload` |
-| A tower | `TOWER` in `cues.js` |
+| A tower | `TOWER` in `cues.js`; a new body or a star: `stars` after `up` |
 | A block | `place`, then `brick_<what it is made of>`; shut the way: `path_sealed`; opened it a good deal: `path_open` |
 | The dead | `foe_<kind>` now and then, `fall_<kind>` when they drop, `shatter` when frozen, `elite_<trait>` the first time one shows up |
 | A boss | `enter_`, `warn_<what comes>`, `defeat_`, then `boss_down` |
@@ -42,6 +42,21 @@ library's own notes there are no samples, songs or voices of anybody else in it,
 | Townspeople | `talk_<who>` |
 
 `talk` is the only cue nothing plays: everybody in town has a voice of their own.
+
+## Still without a recording
+
+The library was finished before the witch, the chef and the headliner came. Nothing was invented: each of their cues is **put together from recordings that are there**, at another pitch, one a little after the other (`LIKE` in `cues.js`).
+Where nothing comes near, instruments mostly, the game plays a sound it makes itself (`WANTED`). As soon as the library has a cue of that name it is played instead, and `tests/sound.mjs` asks for the line to go.
+
+| Wanted | For |
+|---|---|
+| `guitar` `mic` `lazer` `amp` | the headliner's guns: a power chord, a howl of feedback, a stage light humming, one enormous chord |
+| `tower_speaker` `tower_turntable` | a bass thump; a record scratched back |
+| `piano` `croak` | a piano landing on somebody; somebody turned into a frog |
+| `wand broom flask book shakers cleaver fryer pizza` | the other new guns |
+| `tower_cauldron tower_pumpkin tower_scarecrow tower_crystal tower_grave tower_blackcat tower_grill tower_popcorn tower_fridge tower_noodle tower_toaster tower_diner tower_disco tower_drums tower_lasers tower_pyro` | the other new towers |
+| `hex meal dive witching rush fever` | skills and ultimates |
+| `brick_salt brick_candle brick_rune brick_chilli brick_grease brick_tipjar brick_woofer brick_strobe brick_stage` | new bricks |
 
 ## Adding or changing one
 

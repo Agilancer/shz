@@ -15,13 +15,18 @@ function atlas(color) {
   const img = new Img(GL.length * 6, 9), c = C(color); GL.forEach((g, i) => g.cols.forEach((b, x) => { for (let y = 0; y < 8; y++) if (b >> y & 1) img.px(i * 6 + x, y, c); }));
   a = img.canvas(); atlases.set(color, a); return a;
 }
+/** Words already written once, each with its edge, on sheets of their own size: a number over a head is drawn for half a second, letter by letter that would be thirty pictures a frame. */
+const words = new Map(), KEEP = 700; let tick = 0;
+function word(s, color, edge, shadow) {
+  const key = color + (edge || '') + '/' + (shadow || '') + s; let q = words.get(key); if (q) { q.used = ++tick; return q.c; }
+  const c = makeCanvas(textW(s) + 3, 11), g = c.getContext('2d'), put = (at, X, Y) => { for (const ch of s) { const i = code(ch), n = GL[i] ? i : 31, gl = GL[n]; if (n) g.drawImage(at, n * 6, 0, gl.w, 8, X, Y, gl.w, 8); X += gl.w + 1; } };
+  if (edge) { const a = atlas(edge); for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [-1, 1]]) put(a, 1 + dx, 1 + dy); } else if (shadow) put(atlas(shadow), 2, 2); put(atlas(color), 1, 1);
+  words.set(key, { c, used: ++tick }); if (words.size > KEEP) for (const [k] of [...words].sort((a, b) => a[1].used - b[1].used).slice(0, KEEP >> 2)) words.delete(k); return c;
+}
 /** Draw text at whole pixels. o: color, align (0 left, .5 middle, 1 right), shadow (colour or false), scale. Returns its width. */
 export function text(g, s, x, y, o = {}) {
-  s = String(s); const sc = o.scale || 1, w = textW(s, sc); x = Math.round(x - w * (o.align || 0)); y = Math.round(y);
-  const put = (at, X, Y) => { for (const ch of s) { const i = code(ch), q = GL[i] ? i : 31, gl = GL[q]; if (q) g.drawImage(at, q * 6, 0, gl.w, 8, X, Y, gl.w * sc, 8 * sc); X += (gl.w + 1) * sc; } };
-  if (o.outline) { const a = atlas(o.outline); for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [-1, 1]]) put(a, x + dx * sc, y + dy * sc); }
-  else if (o.shadow !== false) put(atlas(o.shadow || '#1b0f2e'), x + sc, y + sc);
-  put(atlas(o.color || '#f4ecff'), x, y); return w;
+  s = String(s); const sc = o.scale || 1, w = textW(s, sc); if (!w) return 0; const c = word(s, o.color || '#f4ecff', o.outline, o.shadow === false ? '' : o.shadow || '#1b0f2e'); x = Math.round(x - w * (o.align || 0)); y = Math.round(y);
+  g.drawImage(c, 0, 0, c.width, c.height, x - sc, y - sc, c.width * sc, c.height * sc); return w;
 }
 export function wrap(s, w, sc = 1) {
   const out = []; for (const para of String(s).split('\n')) { let line = ''; for (const word of para.split(' ')) { const t = line ? line + ' ' + word : word; if (textW(t, sc) > w && line) { out.push(line); line = word; } else line = t; } out.push(line); } return out;

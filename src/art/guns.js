@@ -2,7 +2,7 @@
 //   const s = gunSprite('rifle', { a: 'olive', b: 'sun', glow: 'cyan', glove: 'leather', sleeve: 'cream' }, 1);
 //   drawGun(g, s, x, y, ang, kick, firing);                                    // (x, y): the rear hand, see gripAt() in hero.js
 import { kinds, at, cut, dirOf, draw, dress } from './atlas.js';
-export const GUN_KINDS = ['rifle', 'shotgun', 'minigun', 'rocket', 'nailgun', 'welder', 'sawgun', 'plasma', 'shuriken', 'smg', 'katana', 'dragonlauncher', 'pistol', 'crossbow', 'sniper', 'fifty'];
+export const GUN_KINDS = ['rifle', 'shotgun', 'minigun', 'rocket', 'nailgun', 'welder', 'sawgun', 'plasma', 'shuriken', 'smg', 'katana', 'dragonlauncher', 'pistol', 'crossbow', 'sniper', 'fifty', 'wand', 'broom', 'potion', 'grimoire', 'shakers', 'cleaver', 'fryer', 'pizza', 'guitar', 'mic', 'lazer', 'amp'];
 const PITCH = (40 * Math.PI) / 180, SP = Math.sin(PITCH), CP = Math.cos(PITCH), TAU = Math.PI * 2;
 /** The camera looks down 40 degrees, so a gun that should point along `ang` on the screen is turned a little further on the floor. */
 const floor = (ang) => Math.atan2(Math.sin(ang) / SP, Math.cos(ang));

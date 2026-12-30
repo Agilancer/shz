@@ -1,7 +1,7 @@
 // How the enemy walks, bites, shoots, screams and wards; and the bosses' tricks.
 import { TILE } from '../data/arsenal.js';
 import { TAU, clamp, angDiff, turnTo } from '../core/util.js';
-import { ev, hurt, hitPlayer, hitUnit, shoot, lob, stepBody, slow, chill, apply, blast, mark } from './combat.js';
+import { ev, hurt, hitPlayer, hitUnit, shoot, lob, stepBody, slow, chill, stun, apply, blast, mark } from './combat.js';
 const BIG = 1e9;
 /** Where the flow field wants a body at (x, y) to go: the four nearest tiles blended, so nobody walks in steps. */
 function flow(w, f, fx, fy) {
@@ -15,6 +15,10 @@ export function stepFoes(w, dt0) {
   for (const f of w.foes) {
     if (f.dead) continue; const F = f.F, k = stepBody(w, f, dt); if (f.dead) continue; f.age += dt; const fr = Math.exp(-dt0 * 7); f.kx *= fr; f.ky *= fr; let mx = 0, my = 0; const mv = F.move, air = mv === 'fly' || mv === 'float', D = mv === 'climb' ? G.climb : G.dist, i = G.at(f.x, f.y);
     if (i !== f.ti) { f.ti = i; if (i >= 0) w.traffic[i] = (w.traffic[i] || 0) + 1; f.brk = 0; } f.way = air ? Math.hypot(st.px - f.x, st.py - f.y) / 3.2 : i >= 0 && D[i] < BIG ? D[i] : 5000; if ((f.brk -= dt) <= 0 && i >= 0) { f.brk = 0.25; const L = w.adj.get(i); if (L && !air) for (const b of L) bricks(w, f, b); }
+    if (f.drag || f.dance > 0) { f.act = f.volley = null; f.mov = 0; if (f.drag) { f.vx = f.vy = 0; } else settle(w, f, 0, 0, dt0, air, mv); continue; }   // wound back like a record, or dancing
+    if (f.frog > 0 || f.fear > 0) {                                           // a frog hops on, harmless; the frightened run back the way they came
+      f.act = f.volley = null; f.mov = 0; let v = [0, 0]; if (k > 0) { v = air ? [Math.cos(Math.atan2(st.py - f.y, st.px - f.x)), Math.sin(Math.atan2(st.py - f.y, st.px - f.x))] : (mv === 'climb' ? flow(w, f, G.cx, G.cy) : flow(w, f, G.fx, G.fy)) || [0, 0]; const hop = f.frog > 0 ? (Math.sin(f.age * 9 + f.id) > 0.1 ? 0.9 : 0) : -1.15, s = f.spd * k * hop; v = [v[0] * s, v[1] * s]; if (s) { f.dir = turnTo(f.dir, Math.atan2(v[1], v[0]), dt * 10); f.mov = 1; f.walk += Math.abs(s) * dt; } } settle(w, f, v[0], v[1], dt0, air, mv, dt); continue;
+    }
     if (f.boss && k > 0) bossMind(w, f, dt); const ds = Math.hypot(st.px - f.x, st.py - f.y); f.cd -= dt; f.mov = 0;
     if (f.act) {                                                              // in the middle of a blow
       const A = f.act; A.t += dt * (k > 0 ? 1 : 0); if (!A.done && A.t >= A.hit) { A.done = true; land(w, f, A); } if (A.t >= A.T) f.act = null; if (f.act && f.act.k !== 'shot' && !f.keep) { settle(w, f, 0, 0, dt0, air, mv); continue; } if (f.act?.k === 'shot' && F.move !== 'fly') { settle(w, f, 0, 0, dt0, air, mv); continue; }
@@ -37,10 +41,12 @@ export function stepFoes(w, dt0) {
 }
 function settle(w, f, mx, my, dt, air, mv, fdt = dt) {
   const G = w.grid; w.near.each(f.x, f.y, f.r * 0.8, (g) => { if (g === f || g.boss || (g.F.move === 'fly') !== (f.F.move === 'fly')) return; const dx = f.x - g.x, dy = f.y - g.y, d = Math.hypot(dx, dy), m = (f.r + g.r) * 0.78; if (d < m && d > 0.01) { const p = ((m - d) / m) * 46 * dt * (g.r / (f.r + g.r)) * 2; f.x += (dx / d) * p; f.y += (dy / d) * p; } });
-  const x = f.x, y = f.y; f.vx = mx; f.vy = my; f.x += mx * fdt + f.kx * dt; f.y += my * fdt + f.ky * dt; if (air) { f.x = clamp(f.x, 8, G.w * TILE - 8); f.y = clamp(f.y, 8, G.h * TILE - 8); return; } if (f.lost > 0) { f.lost -= dt; return; } if (f.held > 0) return; const climb = mv === 'climb'; G.push(f, Math.min(f.r, 12), (i) => G.c[i] < 2 && (climb || !G.b[i])); if (f.mov) { f.sx = (f.sx || 0) * 0.98 + (f.x - x); f.sy = (f.sy || 0) * 0.98 + (f.y - y); if (f.age > 2 && Math.hypot(f.sx, f.sy) < f.spd * dt * 6) { f.stuck = (f.stuck || 0) + dt; if (f.stuck > 1.2) { f.stuck = 0; f.lost = 0.35; } } else f.stuck = 0; }
+  const x = f.x, y = f.y; f.vx = mx; f.vy = my; f.x += mx * fdt + f.kx * dt; f.y += my * fdt + f.ky * dt; if (air) { f.x = clamp(f.x, 8, G.w * TILE - 8); f.y = clamp(f.y, 8, G.h * TILE - 8); return; } f.x = clamp(f.x, -TILE, (G.w + 1) * TILE); f.y = clamp(f.y, -TILE, (G.h + 1) * TILE); if (f.lost > 0) { f.lost -= dt; return; } if (f.held > 0) return; const climb = mv === 'climb'; G.push(f, Math.min(f.r, 12), (i) => G.c[i] < 2 && (climb || !G.b[i])); if (f.mov) { f.sx = (f.sx || 0) * 0.98 + (f.x - x); f.sy = (f.sy || 0) * 0.98 + (f.y - y); if (f.age > 2 && Math.hypot(f.sx, f.sy) < f.spd * dt * 6) { f.stuck = (f.stuck || 0) + dt; if (f.stuck > 1.2) { f.stuck = 0; f.lost = 0.35; } } else f.stuck = 0; }
 }
 function bricks(w, f, b) {
-  const k = 1 + 0.3 * (b.lv - 1) + (w.players[b.own]?.S.brick || 0), by = { p: b.own, quiet: 1 }, m = w.brickK; switch (b.b) {
+  const k = 1 + 0.3 * (b.lv - 1) + (w.players[b.own]?.S.brick || 0), by = { p: b.own, quiet: 1 }, m = w.brickK, S = w.players[b.own]?.S, calm = !(f.fury > 0.4); switch (b.b) {
+    case 'salt': slow(f, 0.3 * k, 0.5); hurt(w, f, 2 * k * m * 0.25, by); break; case 'chilli': apply(w, f, 'fire', 5 * k * m, S, { p: b.own }); break; case 'rune': f.rune = { p: b.own, t: w.time + 0.7, k: 0.33 * Math.min(2, k) }; break;
+    case 'grease': if (calm && !(f.slip > w.time) && w.R.chance(0.16 * k)) { f.slip = w.time + 3; stun(w, f, 0.9); ev(w, 'slip', Math.round(f.x), Math.round(f.y)); } break; case 'strobe': if (calm && !(f.dazz > w.time) && w.R.chance(0.12 * k)) { f.dazz = w.time + 2.5; stun(w, f, 0.6); ev(w, 'strobe', b.id); } break;
     case 'barbed': slow(f, 0.2, 0.5); hurt(w, f, 5 * k * m * 0.25, by); break; case 'toxin': apply(w, f, 'poison', 4 * k * m, w.players[b.own]?.S, { p: b.own }); break; case 'coolant': chill(w, f, 0.045 * k, { p: b.own }); break; case 'marked': mark(f, 0.15 * k, 3); break; case 'bounty': f.bounty = 0.4 * k; f.bountyT = 1; break;
     case 'powder': if (!f.pk?.has(b.id)) { (f.pk ??= new Set()).add(b.id); if (b.wait > 0) break; b.n = (b.n || 0) + 1 + (f.boss ? 5 : 0); if (b.n >= 14) { b.n = 0; b.wait = 9; for (const [x, y] of b.cells) blast(w, x * TILE + 16, y * TILE + 16, 60, 85 * k * m, { p: b.own, el: 'fire', knock: 90 }); } } break; }
 }

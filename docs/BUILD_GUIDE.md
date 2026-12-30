@@ -17,7 +17,7 @@ There is nothing to compile. Needed: [Node.js](https://nodejs.org) 22 or later, 
 | Command | Checks | Takes |
 |---|---|---|
 | `node tools/check.mjs` | every script reads without errors | 3 s |
-| `node tests/run.mjs` | rules, saves, controllers, network, camera code, art names. Names pick parts: `… meta sim` | 20 s |
+| `node tests/run.mjs` | rules, saves, controllers, network, camera code, art names, and that every rank, talent and card changes its tower. Names pick parts: `… meta sim` | 40 s |
 | `node tools/couch.mjs <outdir>` | four controllers on one screen, start to finish, with photos | 1 min |
 | `node tools/names.mjs <outdir>` | names with a real keyboard: alone, two on one keyboard, changed later | 20 s |
 | `node tools/house.mjs <outdir>` | three devices with the real server | 1 min |
@@ -33,6 +33,8 @@ The four browser tools need [Playwright](https://playwright.dev) with Chromium i
 node tools/tour.mjs out "index.html?run=mall&c=soldier,ninja&wave=20&bot=1" 1920x1080 "fight=S.skip(12); return S.scene.world.foes.length" gear "skills:tree"
 ```
 
+`return await m.grown(S,'witch',{from:0})` lines up three towers of a class from level 1 to everything at once; `m.brawl(S,'chef',{gun:3,lv:12,ult:1})` lays on a fight (`tools/scenes.mjs`).
+
 One page load, many photographs. A step is `name=code` with `S` as the game, or the name of a page.
 
 Address options: `run=suburb|mall|rooftops|town`, `c=` classes, `wave=`, `diff=easy|normal|hard|hell`, `seed=`, `bot=1`, `bucks=`, `touch=1`.
@@ -42,6 +44,7 @@ In the browser console `SHZ` is the game: `SHZ.scene.world`, `SHZ.hold = true` s
 
 ```
 node tools/art/look.mjs tools/art/foes_dead.mjs out.png shambler,brute walk+atk 0,2,4 4     look at work in progress
+node tools/art/dressed.mjs out.png witch 3                                                 towers as they grow, dressed like in the game
 node tools/bake.mjs dead                                                                  bake one pack (all without a name)
 node tools/sounds.mjs "<library folder>"                                                      pack the sound library again (needs ffmpeg; docs/SOUND.md)
 ```

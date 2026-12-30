@@ -20,10 +20,10 @@ the balance tool. Nothing in `render/`, `ui/` or `audio/` may change the world e
 | Folder | Holds |
 |---|---|
 | `src/data/` | Every number and name: classes, guns, towers, enemies, items, packs, maps, shapes, skill trees, townspeople. Balance happens here |
-| `src/sim/` | The rules. `world.js` (the run), `grid.js` (tiles, flow field), `deck.js`, `waves.js`, `foes.js`, `combat.js`, `towers.js`, `players.js`, `bot.js` |
+| `src/sim/` | The rules. `world.js` (the run), `grid.js` (tiles, flow field), `deck.js`, `waves.js`, `foes.js`, `combat.js`, `towers.js` (what a tower does), `more.js` (the towers and guns of the last three classes), `tricks.js` (what a tower learns on its way up), `players.js`, `bot.js` |
 | `src/meta/profile.js` | A person's save: gear, packs, trees, decks, quests. `specOf(P)` boils it down for a run, `bank()` pays winnings back |
-| `src/art/` | Turns the baked sheets into coloured sprites; dresses heroes in layers; guns in 24 directions |
-| `src/render/` | `scenery.js` paints a map once, `stage.js` draws a frame, `fx.js` owns blood, sparks, numbers and shake |
+| `src/art/` | Turns the baked sheets into coloured sprites; dresses heroes in layers; guns in 24 directions; builds a tower from its body, its talents' parts and its mastery (`tower.js`) |
+| `src/render/` | `scenery.js` paints a map once, `stage.js` draws a frame, `towers.js` draws towers and the light of their cards, `fx.js` owns blood, sparks, numbers and shake, `more.js` the effects of the last three classes |
 | `src/ui/` | `im.js` (menus for any hands), `spell.js` (what is your name?), `coach.js` (one lesson at a time), `hud.js` (one Pilot a person), `touch.js`, `top.js` (what belongs to everybody), `book.js`, `shops.js`, `menu.js`, `cardart.js` |
 | `src/net/` | See [NETWORK.md](NETWORK.md) |
 | `src/core/` | Input devices, lettering, palette, small helpers |
@@ -67,6 +67,7 @@ Runs are saved at the start of each build phase and can be taken up again.
 | To add | Do |
 |---|---|
 | a gun, tower, enemy | a line in `src/data/`, a painter in `tools/art/`, `node tools/bake.mjs <pack>`; a new kind of behaviour goes into `AI` in `towers.js` or `foes.js` |
+| a tower's lesson or talent | `src/data/ranks.js` or `trees.js`; a part for it in `tools/art/parts/` or `tools/art/more/`; `node tests/run.mjs towers art` proves that it does something and can be seen |
 | a shape | a line in `src/data/shapes.js` |
 | a map | a function in `src/data/maps.js`; `node tests/run.mjs sim` checks that every gate reaches the stockpile |
 | a skill node | `src/data/trees.js`; numbers go into `m`, rule changes into a flag that `sim/` reads |

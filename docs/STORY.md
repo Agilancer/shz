@@ -34,9 +34,14 @@ The company could never copy them. That is why it works against both.
 | **Mayor Edric** | Records | Shook Velscour's hand once. Velscour counted his fingers |
 | Old Tobin, Bess, Nan Bramble, Watchman Gorm, Finn | Neighbours | Finn named a zombie Kevin |
 
+## Who fights
+
+Seven people the Hollow would miss. Nobody asked them. The **Soldier** has a list. The **Engineer** has a bigger list. The **Cyber Ninja** was already on the roof. The **Sniper Assassin** apologises first.
+The **Street Witch** reads fortunes behind the bus stop and is never wrong, only early. The **Night Chef** kept the kitchen open: people still have to eat, and so, it turns out, do the dead. The **Headliner** was booked for Tuesday, and nobody has cancelled.
+
 ## Where you fight
 
-- **Skyline.** The rooftops of the financial district, forty floors up, tied together with planks and scaffolding by people who could not go down any more. Hotel Hollow still has its sign.
+- **Skyline.** The rooftops of the financial district, forty floors up, under a company helicopter that is always looking for somebody, tied together with planks and scaffolding by people who could not go down any more. Hotel Hollow still has its sign.
 - **Maple Court.** Nan Bramble's street. The stockpile moves from house to house, so nobody can tell on you.
 - **Velscour Galleria.** The company's own mall. Everything must go.
 
