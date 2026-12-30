@@ -66,11 +66,14 @@ const powder = (p, a) => lay(p, a.v, { frame: 'rust', fs: 3, top: () => ['ink', 
   for (const cx of [8, 24]) for (const cy of [8, 24]) { p.oval(cx, cy, 2.6, 2.6, 'ink', 0); p.oval(cx, cy, 1.6, 1.6, 'leather', 3); } const L = [[8, 8], [12, 5], [16, 9], [20, 13], [24, 8], [26, 14], [24, 24], [18, 26], [15, 21], [8, 24]]; for (let i = 0; i + 1 < L.length; i++) p.line(...L[i], ...L[i + 1], 'cream', (n) => (n % 3 === 0 ? 2 : 5)); const f = a.i; const sx = [16, 17, 18, 17][f], sy = [9, 10, 11, 10][f]; for (const [x, y, s] of [[0, 0, 6], [1, 0, 5], [-1, 0, 5], [0, -1, 5], [0, 1, 4], [f & 1 ? 2 : -2, -1, 4], [f & 1 ? -1 : 1, -2, 5], [f > 1 ? 2 : -2, 1, 3], [0, -3, 3]]) p.px(sx + x, sy + y, 'fire', s); void j;
 } });
 
-// ---- 4. ammo crate: stencilled boxes and rows of brass
-const ammo = (p, a) => lay(p, a.v, { frame: 'olive', fs: 3, top: (x, y) => { const Y = mod(y, 16), k = Y; if (k === 0) return ['ink', 1]; if (k < 10) { const e = k === 1 ? 1 : k === 9 ? -2 : 0; return ['olive', clamp(3 + e + (wn(x, y, 0.25, 6) > 0.7 ? -1 : 0), 0, 6)]; } if (k === 10) return ['ink', 0]; const b = mod(x, 4); return b === 3 ? ['ink', 0] : k === 15 ? ['ink', 1] : ['brass', [5, 4, 2][b] + (k === 11 ? 1 : 0) - (k > 13 ? 1 : 0)]; }, front: (x, y) => { const k = mod(x, 32); if (y === 1) return ['olive', 5]; if (y > 3 && y < 9 && k > 5 && k < 26) return ['ink', 0]; return ['olive', y > 10 ? 2 : 3 - (wn(x, y, 0.25, 8) > 0.68 ? 1 : 0)]; }, deco(p, j) {
-  // stencils and rope handles on the lids; copper noses on the rounds
-  for (const y of [0, 16]) { p.grid(['..#..#..#.', '.##.##.##.', '..#..#..#.', '..#..#..#.', '.........', '##########'].slice(0, 4), 5, y + 3, { '#': ['cream', 4] }); p.rect(20, y + 4, 7, 1, 'leather', 5); p.rect(20, y + 5, 7, 1, 'leather', 2); p.px(19, y + 5, 'gun', 5); p.px(27, y + 5, 'gun', 5); p.px(19, y + 6, 'gun', 1); p.px(27, y + 6, 'gun', 1); for (let x = 0; x < 32; x += 4) { p.px(x + 1, y + 11, 'copper', 5); p.px(x, y + 11, 'copper', 6); } }
-  if (!j.s) { for (let x = 7; x < 25; x += 3) { p.px(x, 36, 'copper', 6); p.px(x + 1, 36, 'copper', 4); p.rect(x, 37, 1, 4, 'brass', 5); p.rect(x + 1, 37, 1, 4, 'brass', 3); p.px(x, 40, 'brass', 3); } p.rect(5, 41, 22, 1, 'olive', 5); p.px(6, 34, 'cream', 4); p.px(8, 34, 'cream', 4); p.px(9, 34, 'cream', 4); p.px(23, 34, 'red', 4); p.px(24, 34, 'red', 4); p.px(25, 34, 'red', 3); }
+// ---- 4. tool crate: red metal boxes, every second one open: a spanner, a hammer, a screwdriver, a roll of tape
+const TOOLS = ['.ss...........................ww', '.sSs.sSSSSSSSs...yyyyyrrrrr..wWw', '..sSSs......sSs..YYYYYRssssss.ww', '.ss..........sS...............ww'];
+const tools = (p, a) => lay(p, a.v, { frame: 'red', fs: 3, top: (x, y) => { const k = mod(y, 32); if (k < 16) { if (k === 0) return ['ink', 1]; const e = k === 1 ? 1 : k === 15 ? -2 : 0; return ['red', clamp(3 + e + (wn(x, y, 0.25, 6) > 0.7 ? -1 : 0), 0, 6)]; } if (k === 16 || k === 31) return ['red', 1]; return mod(x, 16) === 15 ? ['gun', 2] : ['ink', k === 17 ? 0 : 1]; }, front: (x, y) => { const k = mod(x, 32); if (y === 1) return ['red', 5]; if (y > 4 && y < 8 && k > 12 && k < 19) return ['steel', y === 5 ? 5 : 3]; return ['red', y > 10 ? 1 : 3 - (wn(x, y, 0.25, 8) > 0.68 ? 1 : 0)]; }, deco(p, j) {
+  // the closed lid: a handle and two latches. The open one: what is in it
+  p.rect(10, 6, 12, 1, 'steel', 6); p.rect(10, 7, 12, 1, 'steel', 3); p.rect(10, 8, 12, 1, 'ink', 0); for (const x of [9, 22]) p.rect(x, 5, 1, 4, 'steel', 4); for (const x of [4, 26]) { p.rect(x, 11, 3, 3, 'brass', 4); p.px(x + 1, 12, 'ink', 0); }
+  p.grid(TOOLS.map((r) => r.replace(/w/g, 'c').replace(/W/g, '.')), 0, 19, { s: ['steel', 5], S: ['steel', 4], y: ['sun', 5], Y: ['sun', 3], r: ['wood', 5], R: ['wood', 3], c: ['cyan', 4] });
+  p.rect(5, 26, 13, 1, 'wood', 5); p.rect(5, 27, 13, 1, 'wood', 3); p.rect(18, 24, 5, 5, 'steel', 4); p.rect(18, 24, 5, 1, 'steel', 6); p.rect(18, 28, 5, 1, 'steel', 2);
+  if (!j.s) { p.rect(12, 36, 8, 1, 'steel', 6); p.rect(12, 37, 8, 1, 'steel', 3); p.rect(3, 41, 26, 1, 'red', 5); for (const x of [5, 25]) p.rect(x, 35, 2, 3, 'brass', 4); }
 } });
 
 // ---- 5. conductor: copper plate, ceramic insulators, and a channel of light that runs to whatever it is joined to
@@ -184,7 +187,7 @@ function arrow(p, a) {
 const B = (paint, n = 1) => ({ flat: true, w: 32, h: H, ox: 0, oy: 0, variants: 16, clips: { idle: n }, look: { $a: 'cyan' }, paint }), sq = (paint, n, w = 32, o = {}) => ({ flat: true, w, h: w, ox: o.c ? w / 2 : 0, oy: o.c ? w / 2 : 0, clips: { idle: n }, paint, ...o });
 export { lay, J, wn, B };
 export default {
-  blk_brick: B(brick), blk_barbed: B(barbed), blk_powder: B(powder, 4), blk_ammo: B(ammo), blk_conductor: B(conductor, 4), blk_coolant: B(coolant, 4), blk_battery: B(battery, 4), blk_toxin: B(toxin, 4), blk_neon: B(neon, 4), blk_smoke: B(smoke, 4), blk_scope: B(scope, 4), blk_bounty: B(bounty, 4), blk_marked: B(marked),
+  blk_brick: B(brick), blk_barbed: B(barbed), blk_powder: B(powder, 4), blk_tools: B(tools), blk_conductor: B(conductor, 4), blk_coolant: B(coolant, 4), blk_battery: B(battery, 4), blk_toxin: B(toxin, 4), blk_neon: B(neon, 4), blk_smoke: B(smoke, 4), blk_scope: B(scope, 4), blk_bounty: B(bounty, 4), blk_marked: B(marked),
   ghost_ok: sq(ghostOk, 1), ghost_no: sq(ghostNo, 1), crit_rate: sq(crit('rate'), 8), crit_range: sq(crit('range'), 8), crit_crit: sq(crit('crit'), 8), crit_multi: sq(crit('multi'), 8), crit_damage: sq(crit('damage'), 8),
   spawn_mark: sq(spawn, 6, 48, { c: 1 }), path_arrow: sq(arrow, 1, 20, { c: 1, dirs: 8, look: { $glow: 'sun' } }),
 };

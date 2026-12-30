@@ -1,36 +1,43 @@
 // Classes, guns, skills, towers and bricks. Damage numbers are for level 1; sim/ scales them.
-// Guns: slot 0 main (endless ammo), 1 mid, 2 high, 3 heavy. dmg a hit, rate shots a second, range px, n projectiles, spread rad, spd px/s, kind: how it flies.
+// Guns: four for every class (slot 0 to 3), all of them endless. Every one does the same damage a second to whoever it aims at (GUN_DPS, below): they differ in how
+// that feels. rate shots a second, range px, proj projectiles, spread rad, spd px/s, kind: how it flies, side: the share everybody else gets who is hit by the same shot,
+// after: how much more the first one gets when it burns on, bleeds on or comes back.
 export const TILE = 32;
 export const GUNS = {
-  rifle: { cls: 'soldier', slot: 0, n: 'Handshaker', dmg: 9, rate: 5.2, range: 230, spread: 0.05, spd: 620, shot: 'bullet', sfx: 'rifle', d: 'Firm, reliable, never lets go.' },
-  shotgun: { cls: 'soldier', slot: 1, n: 'Door Knocker', dmg: 10, rate: 1.5, range: 165, proj: 7, spread: 0.42, spd: 560, shot: 'bullet', knock: 60, pierce: 1, ammo: 60, sfx: 'shotgun', d: 'Knock, knock.' },
-  minigun: { cls: 'soldier', slot: 2, n: 'Last Word', dmg: 13, rate: 15, range: 250, spread: 0.13, spd: 700, shot: 'bullet_big', pierce: 1, ammo: 300, spin: 0.8, slow: 0.25, sfx: 'mini', d: 'It always has it.' },
-  rocket: { cls: 'soldier', slot: 3, n: 'Big Hello', dmg: 190, rate: 0.9, range: 330, spd: 330, shot: 'rocket', splash: 62, ammo: 14, knock: 110, el: 'fire', sfx: 'rocket', d: 'Waves back from three streets away.' },
-  nailgun: { cls: 'engineer', slot: 0, n: 'Nail Biter', dmg: 7, rate: 6.4, range: 210, spread: 0.07, spd: 580, shot: 'nail', pierce: 1, sfx: 'nail', d: 'Building code violation.' },
-  welder: { cls: 'engineer', slot: 1, n: 'Arc Buddy', dmg: 15, rate: 4, range: 150, kind: 'chain', chain: 4, el: 'shock', ammo: 120, sfx: 'zap', d: 'Joins things that should not be joined.' },
-  sawgun: { cls: 'engineer', slot: 2, n: 'Ripsaw', dmg: 34, rate: 2.2, range: 260, spd: 380, shot: 'sawblade', pierce: 9, bounce: 4, ammo: 60, sfx: 'saw', d: 'Comes back for seconds.' },
-  plasma: { cls: 'engineer', slot: 3, n: 'Sun Jar', dmg: 90, rate: 1.4, range: 280, spd: 190, shot: 'plasma_ball', splash: 44, pierce: 30, ammo: 18, el: 'shock', sfx: 'plasma', d: 'Do not open indoors.' },
-  shuriken: { cls: 'ninja', slot: 0, n: 'Star Thrower', dmg: 8, rate: 3.6, range: 215, proj: 2, spread: 0.22, spd: 470, shot: 'star', pierce: 1, sfx: 'star', d: 'Wishes granted.' },
-  smg: { cls: 'ninja', slot: 1, n: 'Twin Whispers', dmg: 7, rate: 15, range: 185, spread: 0.16, spd: 640, shot: 'bullet', ammo: 260, sfx: 'smg', d: 'They say the same thing, twice.' },
-  katana: { cls: 'ninja', slot: 2, n: 'Neon Edge', dmg: 62, rate: 2.3, range: 120, kind: 'slash', arc: 1.3, ammo: 60, sfx: 'slash', d: 'Cuts the lights.' },
-  dragonlauncher: { cls: 'ninja', slot: 3, n: 'Dragon Breath', dmg: 40, rate: 1.1, range: 300, proj: 5, spread: 0.7, spd: 300, shot: 'fireball', splash: 40, home: 4, el: 'fire', ammo: 14, sfx: 'rocket', d: 'New year, new you.' },
-  pistol: { cls: 'sniper', slot: 0, n: 'Quiet Word', dmg: 19, rate: 2.7, range: 260, spread: 0.02, spd: 760, shot: 'bullet', critB: 0.12, sfx: 'silenced', d: 'Just between us.' },
-  crossbow: { cls: 'sniper', slot: 1, n: 'Long Goodbye', dmg: 40, rate: 1.7, range: 300, spd: 560, shot: 'arrow', pierce: 3, el: 'poison', ammo: 50, sfx: 'bow', d: 'Takes a while to sink in.' },
-  sniper: { cls: 'sniper', slot: 2, n: 'Kingfisher', dmg: 150, rate: 1.1, range: 420, spd: 1200, shot: 'bullet_big', pierce: 5, critB: 0.2, ammo: 30, sfx: 'sniper', d: 'Perches, waits, dives.' },
-  fifty: { cls: 'sniper', slot: 3, n: '.50 Apology', dmg: 520, rate: 0.62, range: 520, kind: 'rail', ammo: 10, knock: 140, critB: 0.2, sfx: 'rail', d: 'Sorry about that.' },
-  wand: { cls: 'witch', slot: 0, n: 'Magic Word', dmg: 13, rate: 3.6, range: 225, spread: 0.12, spd: 330, shot: 'wisp', home: 5, sfx: 'wand', d: 'It is not please.' },
-  broom: { cls: 'witch', slot: 1, n: 'Clean Sweep', dmg: 38, rate: 1.9, range: 150, kind: 'slash', arc: 1.6, wave: 'leaves', knock: 130, ammo: 70, sfx: 'broom', d: 'Tidies the street.' },
-  potion: { cls: 'witch', slot: 2, n: 'Bottoms Up', dmg: 88, rate: 1.3, range: 250, kind: 'lob', shot: 'flask', splash: 54, el: 'poison', puddle: 1, ammo: 40, sfx: 'flask', d: 'Do not ask what is in it.' },
-  grimoire: { cls: 'witch', slot: 3, n: 'Required Reading', dmg: 46, rate: 1.2, range: 320, proj: 7, spread: 2.4, spd: 240, shot: 'ghostling', home: 7, pierce: 1, el: 'void', ammo: 14, sfx: 'book', d: 'Chapter one: they all die.' },
-  shakers: { cls: 'chef', slot: 0, n: 'Salt and Pepper', dmg: 5, rate: 4.4, range: 180, proj: 3, spread: 0.3, spd: 430, shot: 'pepper', sfx: 'shakers', d: 'Season to taste.' },
-  cleaver: { cls: 'chef', slot: 1, n: 'Chop Chop', dmg: 34, rate: 1.7, range: 200, spd: 330, shot: 'cleaver_shot', pierce: 99, back: 1, w: 9, ammo: 60, sfx: 'cleaver', d: 'Always comes back to the kitchen.' },
-  fryer: { cls: 'chef', slot: 2, n: 'Deep Fryer', dmg: 12, rate: 11, range: 150, kind: 'cone', arc: 0.42, el: 'fire', slow: 0.15, ammo: 260, sfx: 'fryer', d: 'Hot, crispy, legally dead.' },
-  pizza: { cls: 'chef', slot: 3, n: 'Extra Large', dmg: 105, rate: 0.95, range: 360, spd: 260, shot: 'pizza_shot', pierce: 14, hop: 14, w: 15, ammo: 12, knock: 60, sfx: 'pizza', d: 'Delivered in thirty seconds.' },
-  guitar: { cls: 'rocker', slot: 0, n: 'Six String', dmg: 10, rate: 4.6, range: 220, spread: 0.1, spd: 400, shot: 'note', pierce: 1, sfx: 'guitar', d: 'Three chords and a grudge.' },
-  mic: { cls: 'rocker', slot: 1, n: 'Feedback', dmg: 30, rate: 2.1, range: 165, kind: 'cone', arc: 0.55, look: 'sound', stunC: 0.16, knock: 90, ammo: 70, sfx: 'mic', d: 'Is this thing on?' },
-  lazer: { cls: 'rocker', slot: 2, n: 'Lighting Rig', dmg: 26, rate: 7.5, range: 270, kind: 'rail', thin: 1, ammo: 200, sfx: 'lazer', d: 'Not certified for indoor use.' },
-  amp: { cls: 'rocker', slot: 3, n: 'Eleven', dmg: 230, rate: 0.85, range: 330, spd: 300, shot: 'soundwave', pierce: 99, w: 34, knock: 170, ammo: 12, sfx: 'amp', d: 'One louder.' },
+  rifle: { cls: 'soldier', slot: 0, n: 'Handshaker', rate: 5.2, range: 230, spread: 0.05, spd: 620, shot: 'bullet', pierce: 1, side: 0.6, sfx: 'rifle', d: 'Firm, reliable, never lets go.' },
+  shotgun: { cls: 'soldier', slot: 1, n: 'Door Knocker', rate: 1.5, range: 165, proj: 7, spread: 0.3, spd: 560, shot: 'bullet', knock: 60, pierce: 1, side: 0.5, sfx: 'shotgun', d: 'Knock, knock.' },
+  minigun: { cls: 'soldier', slot: 2, n: 'Last Word', rate: 15, range: 250, spread: 0.1, spd: 700, shot: 'bullet_big', pierce: 1, spin: 0.5, slow: 0.25, side: 0.8, sfx: 'mini', d: 'It always has it.' },
+  rocket: { cls: 'soldier', slot: 3, n: 'Big Hello', rate: 0.9, range: 330, spd: 330, shot: 'rocket', splash: 62, knock: 110, el: 'fire', side: 0.24, after: 0.4, sfx: 'rocket', d: 'Waves back from three streets away.' },
+  nailgun: { cls: 'engineer', slot: 0, n: 'Nail Biter', rate: 6.4, range: 210, spread: 0.07, spd: 580, shot: 'nail', pierce: 1, side: 0.6, sfx: 'nail', d: 'Building code violation.' },
+  welder: { cls: 'engineer', slot: 1, n: 'Arc Buddy', rate: 4, range: 150, kind: 'chain', chain: 4, el: 'shock', side: 0.5, sfx: 'zap', d: 'Joins things that should not be joined.' },
+  sawgun: { cls: 'engineer', slot: 2, n: 'Ripsaw', rate: 2.2, range: 260, spd: 380, shot: 'sawblade', pierce: 9, bounce: 4, side: 0.35, sfx: 'saw', d: 'Comes back for seconds.' },
+  plasma: { cls: 'engineer', slot: 3, n: 'Sun Jar', rate: 1.4, range: 280, spd: 190, shot: 'plasma_ball', splash: 44, pierce: 5, el: 'shock', side: 0.15, after: 0.9, sfx: 'plasma', d: 'Do not open indoors.' },
+  shuriken: { cls: 'ninja', slot: 0, n: 'Star Thrower', rate: 3.6, range: 215, proj: 2, spread: 0.22, spd: 470, shot: 'star', pierce: 1, side: 0.6, sfx: 'star', d: 'Wishes granted.' },
+  smg: { cls: 'ninja', slot: 1, n: 'Twin Whispers', rate: 15, range: 185, spread: 0.11, spd: 640, shot: 'bullet', pierce: 1, side: 0.7, sfx: 'smg', d: 'They say the same thing, twice.' },
+  katana: { cls: 'ninja', slot: 2, n: 'Neon Edge', rate: 2.3, range: 120, kind: 'slash', arc: 1.3, side: 0.5, sfx: 'slash', d: 'Cuts the lights.' },
+  dragonlauncher: { cls: 'ninja', slot: 3, n: 'Dragon Breath', rate: 1.1, range: 300, proj: 5, spread: 0.7, spd: 300, shot: 'fireball', splash: 40, home: 4, el: 'fire', side: 0.75, after: 0.1, sfx: 'rocket', d: 'New year, new you.' },
+  pistol: { cls: 'sniper', slot: 0, n: 'Quiet Word', rate: 2.7, range: 260, spread: 0.02, spd: 760, shot: 'bullet', critB: 0.12, pierce: 1, side: 0.7, sfx: 'silenced', d: 'Just between us.' },
+  crossbow: { cls: 'sniper', slot: 1, n: 'Long Goodbye', rate: 1.7, range: 300, spd: 560, shot: 'arrow', pierce: 3, el: 'poison', side: 0.65, after: 0.8, sfx: 'bow', d: 'Takes a while to sink in.' },
+  sniper: { cls: 'sniper', slot: 2, n: 'Kingfisher', rate: 1.1, range: 420, spd: 1200, shot: 'bullet_big', pierce: 5, critB: 0.2, side: 0.95, sfx: 'sniper', d: 'Perches, waits, dives.' },
+  fifty: { cls: 'sniper', slot: 3, n: '.50 Apology', rate: 0.62, range: 520, kind: 'rail', knock: 140, critB: 0.2, side: 0.95, sfx: 'rail', d: 'Sorry about that.' },
+  wand: { cls: 'witch', slot: 0, n: 'Magic Word', rate: 3.6, range: 225, spread: 0.12, spd: 330, shot: 'wisp', home: 5, pierce: 1, side: 0.6, sfx: 'wand', d: 'It is not please.' },
+  broom: { cls: 'witch', slot: 1, n: 'Clean Sweep', rate: 1.9, range: 150, kind: 'slash', arc: 1.6, wave: 'leaves', knock: 130, side: 0.4, sfx: 'broom', d: 'Tidies the street.' },
+  potion: { cls: 'witch', slot: 2, n: 'Bottoms Up', rate: 1.3, range: 250, kind: 'lob', shot: 'flask', splash: 54, el: 'poison', puddle: 1, side: 0.14, after: 0.95, sfx: 'flask', d: 'Do not ask what is in it.' },
+  grimoire: { cls: 'witch', slot: 3, n: 'Required Reading', rate: 1.2, range: 320, proj: 7, spread: 2.4, spd: 240, shot: 'ghostling', home: 7, pierce: 1, el: 'void', side: 0.7, sfx: 'book', d: 'Chapter one: they all die.' },
+  shakers: { cls: 'chef', slot: 0, n: 'Salt and Pepper', rate: 4.4, range: 180, proj: 3, spread: 0.2, spd: 430, shot: 'pepper', pierce: 1, side: 0.6, sfx: 'shakers', d: 'Season to taste.' },
+  cleaver: { cls: 'chef', slot: 1, n: 'Chop Chop', rate: 1.7, range: 200, spd: 330, shot: 'cleaver_shot', pierce: 99, back: 1, w: 9, side: 0.4, after: 0.45, sfx: 'cleaver', d: 'Always comes back to the kitchen.' },
+  fryer: { cls: 'chef', slot: 2, n: 'Deep Fryer', rate: 11, range: 150, kind: 'cone', arc: 0.42, el: 'fire', slow: 0.15, side: 0.18, sfx: 'fryer', d: 'Hot, crispy, legally dead.' },
+  pizza: { cls: 'chef', slot: 3, n: 'Extra Large', rate: 0.95, range: 360, spd: 260, shot: 'pizza_shot', pierce: 14, hop: 14, w: 15, knock: 60, side: 0.18, sfx: 'pizza', d: 'Delivered in thirty seconds.' },
+  guitar: { cls: 'rocker', slot: 0, n: 'Six String', rate: 4.6, range: 220, spread: 0.1, spd: 400, shot: 'note', pierce: 1, side: 0.7, sfx: 'guitar', d: 'Three chords and a grudge.' },
+  mic: { cls: 'rocker', slot: 1, n: 'Feedback', rate: 2.1, range: 165, kind: 'cone', arc: 0.55, look: 'sound', stunC: 0.16, knock: 90, side: 0.2, sfx: 'mic', d: 'Is this thing on?' },
+  lazer: { cls: 'rocker', slot: 2, n: 'Lighting Rig', rate: 7.5, range: 270, kind: 'rail', thin: 1, side: 0.6, sfx: 'lazer', d: 'Not certified for indoor use.' },
+  amp: { cls: 'rocker', slot: 3, n: 'Eleven', rate: 0.85, range: 330, spd: 300, shot: 'soundwave', pierce: 99, w: 34, knock: 170, side: 0.22, sfx: 'amp', d: 'One louder.' },
 };
+/** What every weapon does a second to the one it aims at, with nothing learnt and nothing worn. A hit is worth whatever makes that come out, so no weapon can drift away from the others. */
+export const GUN_DPS = 100, CRIT = 0.05, CRIT_DMG = 1.8;
+/** How often one shot hits the one it is aimed at, criticals counted in (c: how much they add; n: projectiles). */
+export const hitsOf = (D, c, n) => (D.kind === 'chain' || D.kind === 'rail' || D.kind === 'cone' ? c : D.kind === 'slash' ? c + 0.7 * n : c * n) * (1 + (D.after || 0));
+for (const D of Object.values(GUNS)) { D.dmg = GUN_DPS / (D.rate * hitsOf(D, 1 + (CRIT + (D.critB || 0)) * (CRIT_DMG - 1), D.proj || 1)); }
 export const SKILLS = {
   frag: { n: 'Frag Out', cd: 9, d: 'Lob a grenade at the thickest crowd.' }, decoy: { n: 'Decoy Buddy', cd: 16, d: 'An inflatable friend the dead cannot resist. Pops loudly.' }, blink: { n: 'Blink', cd: 6, d: 'Dash through everything, cutting as you go.' }, smoke: { n: 'Smoke and Mark', cd: 13, d: 'Vanish in smoke; everything near is marked.' },
   hex: { n: 'Ribbit', cd: 12, d: 'Turns the nearest dead into frogs. Frogs do not bite.' }, meal: { n: 'Hot Meal', cd: 14, d: 'Heals everybody near. The well-fed shoot faster.' }, dive: { n: 'Stage Dive', cd: 8, d: 'Leap into the crowd. They do not catch you.' },
@@ -38,7 +45,7 @@ export const SKILLS = {
   witching: { n: 'WITCHING HOUR', ult: 1, d: 'For nine seconds whoever dies gets up again, on your side.' }, rush: { n: 'DINNER RUSH', ult: 1, d: 'Ten seconds: everybody heals, shoots faster and earns double.' }, fever: { n: 'DANCE FEVER', ult: 1, d: 'Every one of the dead has to dance. Dancing hurts.' },
 };
 export const CLASSES = {
-  soldier: { n: 'Soldier', tag: 'Hold the line', how: 'Tough. Stands in front and never stops shooting.', guns: ['rifle', 'shotgun', 'minigun', 'rocket'], skill: 'frag', ult: 'danger', towers: ['gatling', 'mortar', 'razor', 'dragon', 'banner', 'bertha'], bricks: ['barbed', 'powder', 'ammo'], hp: 130, speed: 118, ramp: 'olive', color: '#b4bc80', base: { armor: 0.08 } },
+  soldier: { n: 'Soldier', tag: 'Hold the line', how: 'Tough. Stands in front and never stops shooting.', guns: ['rifle', 'shotgun', 'minigun', 'rocket'], skill: 'frag', ult: 'danger', towers: ['gatling', 'mortar', 'razor', 'dragon', 'banner', 'bertha'], bricks: ['barbed', 'powder', 'tools'], hp: 130, speed: 118, ramp: 'olive', color: '#b4bc80', base: { armor: 0.08 } },
   engineer: { n: 'Engineer', tag: 'Let the machines do it', how: 'Builds the best towers and robots. Stays back.', guns: ['nailgun', 'welder', 'sawgun', 'plasma'], skill: 'decoy', ult: 'overclock', towers: ['coil', 'factory', 'cryo', 'magnet', 'hive', 'rail'], bricks: ['conductor', 'coolant', 'battery'], hp: 110, speed: 118, ramp: 'sun', color: '#ffcc48', base: { tDmg: 0.1 } },
   ninja: { n: 'Cyber Ninja', tag: 'Be everywhere', how: 'Fast and fragile. Dances through the crowd.', guns: ['shuriken', 'smg', 'katana', 'dragonlauncher'], skill: 'blink', ult: 'cuts', towers: ['shrine', 'dojo', 'lantern', 'gate', 'koi', 'gong'], bricks: ['toxin', 'neon', 'smoke'], hp: 95, speed: 142, ramp: 'magenta', color: '#ec66ac', base: { dodge: 0.08 } },
   sniper: { n: 'Sniper Assassin', tag: 'One is enough', how: 'Slow, huge hits from very far away.', guns: ['pistol', 'crossbow', 'sniper', 'fifty'], skill: 'smoke', ult: 'breath', towers: ['perch', 'eye', 'ballista', 'claymore', 'roost', 'sat'], bricks: ['scope', 'bounty', 'marked'], hp: 90, speed: 126, ramp: 'violet', color: '#c4a0fa', base: { crit: 0.06 } },
@@ -96,7 +103,7 @@ export const TOWER_IDS = Object.keys(TOWERS), TMAX = 60;
 // Bricks: what a block card can be made of. lv comes from brick upgrade cards.
 export const BRICKS = {
   brick: { n: 'Brick', d: 'Honest work.' },
-  barbed: { cls: 'soldier', n: 'Barbed Brick', dmg: 5, slow: 0.2, d: 'Cuts and slows whoever brushes past.' }, powder: { cls: 'soldier', n: 'Powder Keg', dmg: 85, need: 14, splash: 58, d: 'Erupts once enough dead have passed. Rebuilds itself.' }, ammo: { cls: 'soldier', n: 'Ammo Crate', mods: { tRate: 0.18 }, d: 'Towers on it fire faster. Drops ammo now and then.' },
+  barbed: { cls: 'soldier', n: 'Barbed Brick', dmg: 5, slow: 0.2, d: 'Cuts and slows whoever brushes past.' }, powder: { cls: 'soldier', n: 'Powder Keg', dmg: 85, need: 14, splash: 58, d: 'Erupts once enough dead have passed. Rebuilds itself.' }, tools: { cls: 'soldier', n: 'Tool Crate', mods: { tRate: 0.18 }, d: 'Towers on it fire faster. Now and then somebody finds money in it.' },
   conductor: { cls: 'engineer', n: 'Conductor', dmg: 9, d: 'Conductors close together arc lightning between them.' }, coolant: { cls: 'engineer', n: 'Coolant Brick', chill: 0.12, d: 'Chills everything beside it.' }, battery: { cls: 'engineer', n: 'Battery', mods: { tDmg: 0.14 }, d: 'Towers on it hit harder. Charges the skills of players near it.' },
   toxin: { cls: 'ninja', n: 'Toxin Brick', dmg: 4, d: 'Poisons what passes, again and again.' }, neon: { cls: 'ninja', n: 'Neon Brick', mods: { tCrit: 0.1 }, d: 'Towers on it land more critical hits.' }, smoke: { cls: 'ninja', n: 'Smoke Brick', d: 'Shooters cannot see players who stand on it or beside it.' },
   scope: { cls: 'sniper', n: 'Scope Brick', mods: { tRange: 0.25 }, d: 'Towers on it reach much farther.' }, bounty: { cls: 'sniper', n: 'Bounty Brick', coin: 0.4, d: 'Dead that die beside it drop more cash.' }, marked: { cls: 'sniper', n: 'Marked Brick', mark: 0.15, d: 'Dead that pass it take more damage for a while.' },

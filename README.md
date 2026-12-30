@@ -6,7 +6,7 @@ A hero tower defense with mazing for one to four people on one screen or one net
 
 **Together on the couch:** plug in up to four controllers, any make, and press the first button on each. Keyboard, mouse, number pad and touch screens can join in the mix. See [Controls](docs/CONTROLS.md).
 
-**From other devices:** open the address on the title screen, or point a phone's camera at the square next to it. See [Several devices](docs/NETWORK.md).
+**Two computers:** one chooses *Host a game*, the other *Join a game*. Everybody keeps their hero on their own computer, and can back it up to a file under Options. **Phones and tablets:** open the address on the title screen, or point a phone's camera at the square next to it. See [Several devices](docs/NETWORK.md).
 
 **Never start it by hand:** on Windows, run `node tools/autostart.mjs on` once. From then on the game is there whenever that computer is on.
 

@@ -11,13 +11,13 @@ export class Ears {
   /** Something fell past a line (or rose past it): once, and again only after it has been well on the other side. */
   dip(o, k, v, low, back) { if (o[k]) { if (v > back) o[k] = 0; return false; } if (v > low) return false; o[k] = 1; return true; }
   person(p, w, own, at, dt) {
-    let o = this.P.get(p.i); const D = p.guns[p.gun].D, hand = p.deck.hand.length, full = (p.ammo[p.gun] || 0) > 0 || !D.slot; if (!o) { this.P.set(p.i, (o = { x: p.x, y: p.y, go: 0, gun: p.gun, skill: p.skillT, ult: p.ult, hand, hold: p.deck.hold, atk: 0, lift: 0, spin: p.spin, full, chat: some(6, 20) })); return; }
+    let o = this.P.get(p.i); const D = p.guns[p.gun].D, hand = p.deck.hand.length; if (!o) { this.P.set(p.i, (o = { x: p.x, y: p.y, go: 0, gun: p.gun, skill: p.skillT, ult: p.ult, hand, atk: 0, lift: 0, spin: p.spin, chat: some(6, 20) })); return; }
     const d = Math.hypot(p.x - o.x, p.y - o.y); o.x = p.x; o.y = p.y; if (!p.air && !p.down && d < 40) { o.go += d; if (o.go > STRIDE) { o.go = 0; const on = p.z > 4, [n, v] = on ? ['step_pave', 0.7] : floorCue(w.map.floors?.[Math.floor(p.y / TILE)]?.[Math.floor(p.x / TILE)]); at(n, p.x, p.y, v * (own ? 0.24 : 0.12), { gap: 0.1 }); } }
     const e = p.pet; if (e) { const id = e.id; if (e.atk > 0.02 && !(o.atk > 0.02)) at('pet_hit_' + id, e.x, e.y, own ? 0.3 : 0.16); o.atk = e.atk; o.chat -= dt; if (o.chat < 0) { o.chat = some(16, 40); if (!w.foes.length) at('pet_' + id, e.x, e.y, 0.35); } }
     if (p.lift > o.lift && Math.floor(p.lift * 6) > Math.floor(o.lift * 6)) at('revive_tick', p.x, p.y, 0.6, { p: 0.9 + p.lift * 0.5 }); o.lift = p.lift; if (!own) return;
     if (this.dip(o, 'hurt', p.hp / p.max, 0.3, 0.45) && !p.down) sfx('low_health', { v: 0.8, top: 1 }); if (w.isTown) return;
-    if (p.gun !== o.gun) { sfx('weapon_swap', { v: 0.45 }); o.gun = p.gun; } else if (full && !o.full) sfx('reload', { v: 0.6 }); o.full = full; if (o.skill > 0 && p.skillT <= 0) sfx('ability_ready', { v: 0.45 }); o.skill = p.skillT; if (o.ult < 1 && p.ult >= 1) sfx('ultimate_ready', { v: 0.75, top: 1 }); o.ult = p.ult;
-    if (D.spin) { if (p.spin > 0.12 && !(o.spin > 0.12)) sfx('spin_up', { v: 0.4 }); else if (o.spin > 0.5 && p.spin <= 0.5) sfx('spin_down', { v: 0.4 }); } o.spin = p.spin; const K = p.deck.hold; if (K !== o.hold && (K?.u ?? K?.s) !== (o.hold?.u ?? o.hold?.s)) sfx('hold', { v: 0.55 }); o.hold = K; if (!hand && o.hand && !K) sfx('deck_empty', { v: 0.6, wait: 0.2 }); o.hand = hand;
+    if (p.gun !== o.gun) { sfx('weapon_swap', { v: 0.45 }); o.gun = p.gun; } if (o.skill > 0 && p.skillT <= 0) sfx('ability_ready', { v: 0.45 }); o.skill = p.skillT; if (o.ult < 1 && p.ult >= 1) sfx('ultimate_ready', { v: 0.75, top: 1 }); o.ult = p.ult;
+    if (D.spin) { if (p.spin > 0.12 && !(o.spin > 0.12)) sfx('spin_up', { v: 0.4 }); else if (o.spin > 0.5 && p.spin <= 0.5) sfx('spin_down', { v: 0.4 }); } o.spin = p.spin; if (!hand && o.hand) sfx('deck_empty', { v: 0.6, wait: 0.2 }); o.hand = hand;
   }
   dead(w, st, at, dt) {
     const F = this.F, now = new Set(); for (const f of w.foes) {

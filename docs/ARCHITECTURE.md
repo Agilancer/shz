@@ -34,7 +34,7 @@ the balance tool. Nothing in `render/`, `ui/` or `audio/` may change the world e
 
 - `new World({ map, diff, wave, seed, specs, stash?, save? })`. The same seed and the same inputs give the same run.
 - `w.phase`: `town`, `build`, `fight`, `over`. `w.step(inputs, DT)` with one `{ mx, my, gun, cycle, skill, ult }` a player.
-- `w.act(i, { c: 'place', … })` answers `{ ok, why }`. Requests: `place lift hold swap draw`, `tower up sell aim`, `ready train ammo repair give`,
+- `w.act(i, { c: 'place', … })` answers `{ ok, why }`. Requests: `place lift redeal`, `tower up sell aim`, `ready train repair give`,
   `shake mv`, `ping speed respec leave`. A refusal always has a reason a child can read.
 - `w.events` holds small arrays: `['die', id, kind, x, y, …]`. Picture, sound and network all read the same list; the scene empties it after each frame.
 - **Mazing.** Tiles: `.` build, `:` walk only, `~` pit, `o` low obstacle, `#` wall. After every change one flood from the stockpile gives each tile its distance,

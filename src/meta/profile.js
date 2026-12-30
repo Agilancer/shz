@@ -16,8 +16,14 @@ export function newProfile(name, cls, look) {
   const R = new RNG(Date.now() >>> 0), P = { v: 1, id: uid(), name: cleanName(name) || 'Nobody', cls: cls || 'soldier', seed: R.int(1, 1e9), made: today(), look, classes: {}, inv: [], eq: { helm: null, chest: null, arms: null, feet: null, cape: null, back: null, pet: null }, wear: {}, ward: { helm: [], chest: [], arms: [], feet: [], cape: [], back: [], legs: ['jeans', 'cargo', 'skirt'] }, dyes: ['denim', 'char', 'crimson', 'olive', 'sun', 'magenta', 'cyan', 'snow'], bucks: 260, dust: 0, packs: ['mason', 'arms', 'threads'], deck: [], decks: {}, towers: {}, bricks: {}, album: {}, best: {}, unl: {}, bonds: {}, petBond: 0, pity: 0, q: null, day: '', run: null, stats: { kills: 0, waves: 0, bosses: 0, packs: 0, shakes: 0, runs: 0, time: 0 }, seen: {}, opts: {} };
   for (const c in CLASSES) P.classes[c] = freshClass(); STARTER.forEach((s) => { const it = makeItem(R, 'shape', { r: 0, id: s }); it.b = 'brick'; delete it.p; delete it.f; it.n = 0; P.inv.push(it); P.deck.push(it.u); }); return P;
 }
+/** What is no longer in the game lives on as something else: there is no ammo to find or to carry, and its crate holds tools now. */
+const NOW = { ammo: 'luck', ammoMax: 'magnet' };
+function renew(P) {
+  for (const it of P.inv) { for (const a of it.a || []) a[0] = NOW[a[0]] || a[0]; if (it.b === 'ammo') it.b = 'tools'; }
+  if (P.bricks.ammo) { P.bricks.tools ??= P.bricks.ammo; delete P.bricks.ammo; } if (P.album['bcard.ammo']) { P.album['bcard.tools'] = Math.max(P.album['bcard.tools'] || 0, P.album['bcard.ammo']); delete P.album['bcard.ammo']; }
+}
 /** Bring an older or foreign profile up to date; missing parts are filled in, nothing is thrown away. */
-export function mend(P) { const N = newProfile(P.name, P.cls, P.look); P.name = N.name; for (const k in N) if (P[k] === undefined) P[k] = N[k]; for (const c in CLASSES) P.classes[c] ??= freshClass(); for (const k in N.stats) P.stats[k] ??= 0; for (const k in N.ward) P.ward[k] ??= []; const ids = new Set(P.inv.map((i) => i.u)); P.deck = P.deck.filter((u) => ids.has(u)); fillDeck(P); return P; }
+export function mend(P) { const N = newProfile(P.name, P.cls, P.look); P.name = N.name; for (const k in N) if (P[k] === undefined) P[k] = N[k]; for (const c in CLASSES) P.classes[c] ??= freshClass(); for (const k in N.stats) P.stats[k] ??= 0; for (const k in N.ward) P.ward[k] ??= []; renew(P); const ids = new Set(P.inv.map((i) => i.u)); P.deck = P.deck.filter((u) => ids.has(u)); fillDeck(P); return P; }
 export const item = (P, u) => P.inv.find((i) => i.u === u) || null;
 export function fillDeck(P) { const inDeck = new Set(P.deck); for (const it of P.inv) { if (P.deck.length >= DECK) break; if (it.k === 'shape' && !inDeck.has(it.u)) { P.deck.push(it.u); inDeck.add(it.u); } } P.deck.length = Math.min(DECK, P.deck.length); }
 // ---- shelves: all the profiles on this device ----
@@ -34,6 +40,8 @@ export const exportText = (P) => 'SHZ1:' + btoa(unescape(encodeURIComponent(JSON
 // ---- what it all adds up to ----
 export const cls = (P) => P.classes[P.cls];
 export const points = (P, c = P.cls) => P.classes[c].lv - 1 + (P.album.pts || 0) - P.classes[c].tree.length;
+/** Shapes the skill tree has put into this person's deck. */
+export const learntShapes = (P) => treeGives(CLASS_TREES[P.cls], cls(P).tree).shapes;
 export const towerOf = (P, k) => (P.towers[k] ??= { xp: 0, lv: 1, own: [], cards: [null, null, null, null, null, null] }), tPoints = (P, k) => towerOf(P, k).lv - 1 - towerOf(P, k).own.length;
 /** What skills, clothes, pet, album and brew add up to. */
 function bodyOf(P) { const T = treeGives(CLASS_TREES[P.cls], cls(P).tree), mods = add({}, T.mods); for (const s of SLOTS) add(mods, modsOf(item(P, P.eq[s]))); const pet = item(P, P.eq.pet); if (pet) add(mods, modsOf(pet)); add(mods, albumMods(P)); if (P.brew && BREWS[P.brew]) add(mods, BREWS[P.brew].m); return { T, mods, pet }; }
@@ -87,7 +95,7 @@ export function unlearn(P, id) { const C = cls(P); if (!C.tree.includes(id) || !
 export function learnT(P, k, id) { const t = towerOf(P, k), T = TOWER_TREES[k]; if (tPoints(P, k) <= 0 || t.own.includes(id) || !T.by[id]?.l.some((q) => q === 'h' || t.own.includes(q))) return false; t.own.push(id); return true; }
 export function unlearnT(P, k, id) { const t = towerOf(P, k); if (!t.own.includes(id) || !removable(TOWER_TREES[k], t.own, id)) return false; t.own = t.own.filter((q) => q !== id); return true; }
 // ---- album, quests, the daily gift ----
-const ALBUM = [[10, { cash: 0.05 }, '5% more cash'], [25, { dmg: 0.05 }, '5% gun damage'], [45, { tDmg: 0.06 }, '6% tower damage'], [70, { luck: 0.1 }, '10% luck'], [100, { hp: 0.1 }, '10% life'], [130, { draw: 1 }, 'one more block a wave'], [160, { dmg: 0.12, tDmg: 0.12 }, '12% damage for everything']];
+const ALBUM = [[10, { cash: 0.05 }, '5% more cash'], [25, { dmg: 0.05 }, '5% gun damage'], [45, { tDmg: 0.06 }, '6% tower damage'], [70, { luck: 0.1 }, '10% luck'], [100, { hp: 0.1 }, '10% life'], [130, { draw: 1 }, 'one free new hand a round'], [160, { dmg: 0.12, tDmg: 0.12 }, '12% damage for everything']];
 export const albumCount = (P) => Object.keys(P.album).filter((k) => k.includes('.')).length, albumMods = (P) => { const n = albumCount(P), m = {}; for (const [need, g] of ALBUM) if (n >= need) add(m, g); return m; }, ALBUM_STEPS = ALBUM;
 const QUESTS = [['kill', 'Put {n} of the dead back to bed', [150, 300, 500], 60], ['wave', 'Survive {n} waves', [8, 15, 25], 60], ['boss', 'Beat {n} bosses', [1, 2, 3], 80], ['pack', 'Rip {n} packs', [2, 4, 6], 50], ['shake', 'Do {n} Secret Handshakes', [2, 4, 6], 60], ['build', 'Place {n} blocks', [20, 40, 60], 50], ['fuse', 'Combine cards {n} times', [1, 2, 3], 50], ['tower', 'Build {n} towers', [8, 14, 20], 50]];
 const ONE = { boss: 'Beat a boss', fuse: 'Combine cards once' };

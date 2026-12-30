@@ -15,6 +15,7 @@ export function cellsOf(id, r = 0) { r = ((r % 4) + 4) % 4; const k = id + r; le
 export const sizeOf = (id, r) => { const c = cellsOf(id, r); return [Math.max(...c.map((p) => p[0])) + 1, Math.max(...c.map((p) => p[1])) + 1]; };
 /** The deck everyone starts with: 25 cards, one to four cells. */
 export const STARTER = ['dot', 'dot', 'dot', 'duo', 'duo', 'duo', 'duo', 'i3', 'i3', 'i3', 'l3', 'l3', 'l3', 'l3', 'i4', 'i4', 'o4', 'o4', 't4', 't4', 's4', 'z4', 'l4', 'l4', 'j4'];
-export const DECK = 25;
+/** Cards in a deck, and how many of them come up every round. */
+export const DECK = 25, HAND = 5;
 /** The families a skill node can ban. */
 export const FAMILIES = { dots: { n: 'Dots', ids: ['dot'] }, crates: { n: 'Crates', ids: ['o4', 'o6'] }, zigs: { n: 'Zigs and Zags', ids: ['s4', 'z4', 'n5', 'm5', 'w5', 'zz5', 'ss5'] }, planks: { n: 'Planks', ids: ['i3', 'i4', 'i5'] }, tees: { n: 'Tees', ids: ['t4', 't5', 'y5', 'g5'] }, duos: { n: 'Handshakes', ids: ['duo'] } };
